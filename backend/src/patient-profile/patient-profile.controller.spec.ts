@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PatientProfileController } from './patient-profile.controller';
 import { PatientProfileService } from './patient-profile.service';
 import { BadRequestException } from '@nestjs/common';
+import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
 import * as xlsx from 'xlsx';
 
 jest.mock('xlsx');
@@ -13,22 +14,29 @@ describe('PatientProfileController', () => {
   const mockPatientProfile = {
     profileId: 1,
     userId: 1,
-    gender: 'male',
-    dateOfBirth: new Date('1990-01-01'),
-    address: '123 Test St',
     insurance: 'Test Insurance',
+    allergies: 'None',
+    chronicDiseases: 'None',
+    obstetricHistory: 'None',
+    surgicalHistory: 'None',
+    familyHistory: 'None',
+    socialHistory: 'None',
+    medicationHistory: 'None',
     user: {
       id: 1,
       email: 'test@test.com',
-      name: 'Test User'
+      name: 'Test User',
+      gender: 'male',
+      dateOfBirth: new Date('1990-01-01'),
+      address: '123 Test St',
     }
   };
 
   const mockPatientProfileService = {
-    create: jest.fn(),
-    findAll: jest.fn(),
-    findOne: jest.fn(),
-    getHealthAnalytics: jest.fn(),
+    create: jest.fn<any>().mockResolvedValue(mockPatientProfile),
+    findAll: jest.fn<any>().mockResolvedValue([]),
+    findOne: jest.fn<any>().mockResolvedValue(undefined),
+    getHealthAnalytics: jest.fn<any>().mockResolvedValue(undefined),
   };
 
   beforeEach(async () => {
@@ -63,10 +71,14 @@ describe('PatientProfileController', () => {
     const mockXlsxData = [
       {
         'User ID': 1,
-        'Gender': 'male',
-        'Date of Birth': '1990-01-01',
-        'Address': '123 Test St',
-        'Insurance': 'Test Insurance'
+        'Insurance': 'Test Insurance',
+        'Allergies': 'None',
+        'Chronic Diseases': 'None',
+        'Obstetric History': 'None',
+        'Surgical History': 'None',
+        'Family History': 'None',
+        'Social History': 'None',
+        'Medication History': 'None',
       }
     ];
 
@@ -98,8 +110,7 @@ describe('PatientProfileController', () => {
     it('should handle validation errors during import', async () => {
       const invalidData = [{
         'User ID': 'invalid', // Should be a number
-        'Gender': 'invalid',
-        'Date of Birth': 'invalid-date'
+        'Insurance': 'Test Insurance',
       }];
 
       (xlsx.read as jest.Mock).mockReturnValue({

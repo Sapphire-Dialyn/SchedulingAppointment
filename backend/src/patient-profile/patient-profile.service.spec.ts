@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PatientProfileService } from './patient-profile.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
 
 describe('PatientProfileService', () => {
   let service: PatientProfileService;
@@ -10,9 +11,6 @@ describe('PatientProfileService', () => {
   const mockProfile = {
     profileId: 1,
     userId: 1,
-    gender: 'male',
-    dateOfBirth: new Date('1990-01-01'),
-    address: '123 Test St',
     insurance: 'Test Insurance',
     allergies: 'None',
     chronicDiseases: 'None',
@@ -24,17 +22,32 @@ describe('PatientProfileService', () => {
     user: {
       id: 1,
       email: 'test@test.com',
-      name: 'Test User'
+      name: 'Test User',
+      gender: 'male',
+      dateOfBirth: new Date('1990-01-01'),
+      address: '123 Test St',
     }
   };
 
   const mockPrismaService = {
     patientProfile: {
-      create: jest.fn(),
-      findUnique: jest.fn(),
-      findMany: jest.fn(),
-      count: jest.fn(),
-      update: jest.fn(),
+      create: jest.fn() as any,
+      findUnique: jest.fn() as any,
+      findMany: jest.fn() as any,
+      count: jest.fn() as any,
+      update: jest.fn() as any,
+    },
+    medicalRecord: {
+      findUnique: jest.fn() as any,
+    },
+    patientTelemetry: {
+      findMany: jest.fn() as any,
+    },
+    patientAlert: {
+      findMany: jest.fn() as any,
+    },
+    patientConsent: {
+      findMany: jest.fn() as any,
     },
   };
 
@@ -60,10 +73,14 @@ describe('PatientProfileService', () => {
   describe('create', () => {
     const createDto = {
       userId: 1,
-      gender: 'male',
-      dateOfBirth: new Date('1990-01-01'),
-      address: '123 Test St',
-      insurance: 'Test Insurance'
+      insurance: 'Test Insurance',
+      allergies: 'None',
+      chronicDiseases: 'None',
+      obstetricHistory: 'None',
+      surgicalHistory: 'None',
+      familyHistory: 'None',
+      socialHistory: 'None',
+      medicationHistory: 'None',
     };
 
     it('should create a patient profile successfully', async () => {
@@ -76,10 +93,18 @@ describe('PatientProfileService', () => {
       expect(mockPrismaService.patientProfile.create).toHaveBeenCalledWith({
         data: expect.objectContaining({
           userId: createDto.userId,
-          gender: createDto.gender,
-          dateOfBirth: createDto.dateOfBirth,
+          insurance: createDto.insurance,
+          allergies: createDto.allergies,
         }),
-        include: { user: true },
+        include: {
+          user: {
+            select: {
+              gender: true,
+              address: true,
+              dateOfBirth: true,
+            },
+          },
+        },
       });
     });
 
@@ -116,11 +141,26 @@ describe('PatientProfileService', () => {
 
   describe('findOne', () => {
     it('should return a patient profile by ID', async () => {
+      const medicalRecord = { medicalRecordId: 1, userId: 1, prescriptions: [] };
+      const telemetries = [{ telemetryId: 1, patientId: 1 }];
+      const alerts = [{ alertId: 1, patientId: 1 }];
+      const consents = [{ consentId: 1, patientId: 1 }];
+
       mockPrismaService.patientProfile.findUnique.mockResolvedValueOnce(mockProfile);
+      mockPrismaService.medicalRecord.findUnique.mockResolvedValueOnce(medicalRecord);
+      mockPrismaService.patientTelemetry.findMany.mockResolvedValueOnce(telemetries);
+      mockPrismaService.patientAlert.findMany.mockResolvedValueOnce(alerts);
+      mockPrismaService.patientConsent.findMany.mockResolvedValueOnce(consents);
 
       const result = await service.findOne(1);
 
-      expect(result).toEqual(mockProfile);
+      expect(result).toEqual({
+        ...mockProfile,
+        medicalRecord,
+        telemetries,
+        alerts,
+        consents,
+      });
     });
 
     it('should throw NotFoundException if profile not found', async () => {
@@ -132,8 +172,8 @@ describe('PatientProfileService', () => {
 
   describe('update', () => {
     const updateDto = {
-      gender: 'female',
       insurance: 'Updated Insurance',
+      allergies: 'Updated Allergies',
     };
 
     it('should update a patient profile successfully', async () => {

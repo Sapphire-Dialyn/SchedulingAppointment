@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiConsumes, ApiBody, ApiOperation } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Multer } from 'multer';
 import { Response } from 'express';
 import * as xlsx from 'xlsx';
 import { plainToInstance } from 'class-transformer';
