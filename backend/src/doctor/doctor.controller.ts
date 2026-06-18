@@ -1,6 +1,6 @@
 import {
     BadRequestException, Body, Controller, DefaultValuePipe, Delete, Get,
-    Param, ParseIntPipe, Post, Put, Query, Req, UploadedFile, UseInterceptors,
+    Param, ParseIntPipe, Patch, Post, Put, Query, Req, UploadedFile, UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiQuery, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -21,6 +21,9 @@ import { CertificationService } from './service/certification.service';
 import { CloudinaryService } from 'src/cloudinary/cloudinary.service';
 import { ConfigService } from '@nestjs/config';
 
+import { Roles } from 'src/auth/guard/roles.guard';
+import { Public } from 'src/auth/guard/auth.guard';
+
 @ApiTags('Doctor')
 @Controller('doctor')
 export class DoctorController {
@@ -34,30 +37,17 @@ export class DoctorController {
         private readonly doctorScheduleService: DoctorScheduleService,
     ) { }
 
+    // @Roles('ADMIN', 'DOCTOR', 'USER')
+    @Public()
     @ApiOperation({ summary: 'Get top 3 rated doctors' })
     @Get('/top-rated')
     getTopRatedDoctors() {
         return this.doctorService.getTopRatedDoctors();
-    }
-
-    @ApiOperation({ summary: 'Get all doctors with pagination' })
-    @Get()
-    @ApiQuery({ name: 'page', required: false, example: 1 })
-    @ApiQuery({ name: 'limit', required: false, example: 10 })
-    getAllDoctors(
-        @Query('page', ParseIntPipe) page = 1,
-        @Query('limit', ParseIntPipe) limit = 10,
-    ) {
-        return this.achievementService.findAll(page, limit);
-    }
+    } k
 
     // ──────── Doctor CRUD ────────
-    @ApiOperation({ summary: 'Create a new doctor' })
-    @Post()
-    createDoctor(@Body() dto: CreateDoctor) {
-        return this.doctorService.createDoctor(dto);
-    }
-
+    // @Roles('ADMIN', 'USER', "DOCTOR")
+    @Public()
     @Get('/by-specialty/:specialtyId')
     @ApiQuery({ name: 'page', required: false, example: 1 })
     @ApiQuery({ name: 'limit', required: false, example: 10 })
@@ -69,6 +59,26 @@ export class DoctorController {
         return this.doctorService.getDoctors({ specialtyId, page, limit });
     }
 
+    @Roles('ADMIN', 'DOCTOR', 'USER')
+    @ApiOperation({ summary: 'Get doctors by a list of userIds (only doctors) with pagination' })
+    @Get('/by-userIds')
+    @ApiQuery({ name: 'userIds', type: 'string', required: true, example: '1,2,3' })
+    @ApiQuery({ name: 'page', required: false, example: 1 })
+    @ApiQuery({ name: 'limit', required: false, example: 10 })
+    getDoctorsByUserIds(
+        @Query('userIds') userIdsStr: string,
+        @Query('page', ParseIntPipe) page = 1,
+        @Query('limit', ParseIntPipe) limit = 10,
+    ) {
+        const userIds = userIdsStr.split(',').map(id => parseInt(id.trim())).filter(Boolean);
+        if (userIds.length === 0) {
+            throw new BadRequestException('Invalid or empty userIds');
+        }
+
+        return this.doctorService.getDoctorsByUserIdsPaginated(userIds, page, limit);
+    }
+
+    @Roles('ADMIN', 'DOCTOR')
     @ApiOperation({ summary: 'Get all certifications (paginated)' })
     @Get('/certification')
     @ApiQuery({ name: 'page', required: false, example: 1 })
@@ -83,6 +93,7 @@ export class DoctorController {
         );
     }
 
+    @Roles('ADMIN', 'DOCTOR', 'USER')
     @ApiOperation({ summary: 'Get all doctor schedules (paginated)' })
     @Get('/doctorSchedule')
     @ApiQuery({ name: 'page', required: false, example: 1 })
@@ -94,6 +105,7 @@ export class DoctorController {
         return this.doctorScheduleService.findAll(page, limit);
     }
 
+    @Public()
     @ApiOperation({ summary: 'Get all specialties (paginated)' })
     @ApiQuery({ name: 'page', required: false, example: 1 })
     @ApiQuery({ name: 'limit', required: false, example: 30 })
@@ -105,6 +117,8 @@ export class DoctorController {
         return this.specialtyService.findAll(page, limit);
     }
 
+    // @Roles('ADMIN', 'DOCTOR', 'USER')
+    @Public()
     @ApiOperation({ summary: 'Get all specialties (paginated)' })
     @ApiQuery({ name: 'page', required: false, example: 1 })
     @ApiQuery({ name: 'limit', required: false, example: 6 })
@@ -117,6 +131,17 @@ export class DoctorController {
         return this.specialtyService.getSpecialtiesByHospitalId(hospitalId, page, limit);
     }
 
+    @Public()
+    @ApiOperation({ summary: 'Get top specialties by doctor count (most popular)' })
+    @ApiQuery({ name: 'limit', required: false, example: 6 })
+    @Get('/specialty/top/by-doctor-count')
+    getTopSpecialtiesByDoctorCount(
+        @Query('limit', ParseIntPipe) limit = 6,
+    ) {
+        return this.specialtyService.getTopSpecialtiesByDoctorCount(limit);
+    }
+
+    @Roles('ADMIN', 'DOCTOR', 'USER')
     @ApiOperation({ summary: 'Get all achievements (paginated)' })
     @Get('/achievement')
     @ApiQuery({ name: 'page', required: false, example: 1 })
@@ -129,24 +154,44 @@ export class DoctorController {
     }
 
     // ──────── Doctor CRUD ────────
+
+    @Roles('ADMIN')
+    @ApiOperation({ summary: 'Get count of doctors' })
+    @Get('/count')
+    getCountDoctors() {
+        return this.doctorService.getCountOfDoctors();
+    }
+
+    @Roles('ADMIN')
+    @ApiOperation({ summary: 'Create a new doctor' })
+    @Post()
+    createDoctor(@Body() dto: CreateDoctor) {
+        return this.doctorService.createDoctor(dto);
+    }
+
+    @Roles('ADMIN', 'DOCTOR', 'USER')
     @ApiOperation({ summary: 'Get a doctor by userId' })
     @Get('/user/:id')
     getDoctorByUserId(@Param('id', ParseIntPipe) id: number) {
         return this.doctorService.getDoctorByUserId(id);
     }
 
+    @Roles('ADMIN', 'DOCTOR', 'USER')
     @ApiOperation({ summary: 'Get a doctor by ID' })
     @Get(':id')
     getDoctorById(@Param('id', ParseIntPipe) id: number) {
         return this.doctorService.getDoctorById(id);
     }
 
+    @Roles('ADMIN', 'DOCTOR')
     @ApiOperation({ summary: 'Get performance of Doctor Now (1 month)' })
     @Get('perfomance/:id')
     getPerformanceOfDoctor(@Param(':id', ParseIntPipe) id: number) {
         return this.doctorService.getDoctorPerformanceCurrentMonth(id);
     }
 
+    // @Roles('ADMIN', 'DOCTOR', 'USER')
+    @Public()
     @ApiOperation({ summary: 'Filter' })
     @Get('/filter/doctor')
     @ApiQuery({ name: 'specialty', required: false })
@@ -164,6 +209,7 @@ export class DoctorController {
         return this.doctorService.filterDoctors({ specialtyId, minRating, hospitalId, page, limit });
     }
 
+    @Roles('ADMIN', 'DOCTOR')
     @ApiOperation({ summary: 'Update a doctor by ID' })
     @Put(':id')
     updateDoctor(
@@ -173,7 +219,24 @@ export class DoctorController {
         return this.doctorService.updateDoctor(id, dto);
     }
 
+    @Roles('USER')
+    @ApiOperation({ summary: 'Update rating of a doctor' })
+    @Put('/rating/:id')
+    updateDoctorRating(
+        @Param('id', ParseIntPipe) id: number,
+        @Body('rating', ParseIntPipe) rating: number,
+    ) {
+        // Kiểm tra rating hợp lệ
+        if (rating < 1 || rating > 5) {
+            throw new BadRequestException('Rating must be between 1 and 5');
+        }
+
+        return this.doctorService.updateDoctorRating(id, rating);
+    }
+
     // ──────── Certification CRUD ────────
+
+    @Roles('ADMIN', 'DOCTOR')
     @ApiOperation({ summary: 'Upload a certification for a doctor (PDF/JPG/PNG)' })
     @Post('/certification')
     @UseInterceptors(FileInterceptor('file', {
@@ -228,13 +291,15 @@ export class DoctorController {
         });
     }
 
-
+    // @Roles('ADMIN', 'DOCTOR', 'USER')
+    @Public()
     @ApiOperation({ summary: 'Get certification by ID' })
     @Get('/certification/:id')
     findCertification(@Param('id', ParseIntPipe) id: number) {
         return this.certificationService.findOne(id);
     }
 
+    @Roles('ADMIN', 'DOCTOR')
     @ApiOperation({ summary: 'Update a certification by ID' })
     @Put('/certification/:id')
     updateCertification(
@@ -244,6 +309,7 @@ export class DoctorController {
         return this.certificationService.update(id, dto);
     }
 
+    @Roles('ADMIN', 'DOCTOR')
     @ApiOperation({ summary: 'Delete a certification by ID' })
     @Delete('/certification/:id')
     removeCertification(@Param('id', ParseIntPipe) id: number) {
@@ -251,18 +317,21 @@ export class DoctorController {
     }
 
     // ──────── Achievement CRUD ────────
+    @Roles('ADMIN', 'DOCTOR')
     @ApiOperation({ summary: 'Create a new doctor achievement' })
     @Post('/achievement')
     createAchievement(@Body() dto: CreateAchievement) {
         return this.achievementService.create(dto);
     }
 
+    @Roles('ADMIN', 'DOCTOR', 'USER')
     @ApiOperation({ summary: 'Get achievement by ID' })
     @Get('/achievement/:id')
     findAchievement(@Param('id', ParseIntPipe) id: number) {
         return this.achievementService.findOne(id);
     }
 
+    @Roles('ADMIN', 'DOCTOR')
     @ApiOperation({ summary: 'Update an achievement by ID' })
     @Put('/achievement/:id')
     updateAchievement(
@@ -272,6 +341,7 @@ export class DoctorController {
         return this.achievementService.update(id, dto);
     }
 
+    @Roles('ADMIN', 'DOCTOR')
     @ApiOperation({ summary: 'Delete an achievement by ID' })
     @Delete('/achievement/:id')
     removeAchievement(@Param('id', ParseIntPipe) id: number) {
@@ -279,18 +349,22 @@ export class DoctorController {
     }
 
     // ──────── Specialty CRUD ────────
+    @Roles('ADMIN')
     @ApiOperation({ summary: 'Create a new specialty' })
     @Post('/specialty')
     createSpecialty(@Body() dto: CreateSpecialty) {
         return this.specialtyService.create(dto);
     }
 
+    // @Roles('ADMIN', 'DOCTOR', 'USER')
+    @Public()
     @ApiOperation({ summary: 'Get specialty by ID' })
     @Get('/specialty/:id')
     findSpecialty(@Param('id', ParseIntPipe) id: number) {
         return this.specialtyService.findOne(id);
     }
 
+    @Roles('ADMIN')
     @ApiOperation({ summary: 'Update a specialty by ID' })
     @Put('/specialty/:id')
     updateSpecialty(
@@ -300,6 +374,7 @@ export class DoctorController {
         return this.specialtyService.update(id, dto);
     }
 
+    @Roles('ADMIN')
     @ApiOperation({ summary: 'Delete a specialty by ID' })
     @Delete('/specialty/:id')
     removeSpecialty(@Param('id', ParseIntPipe) id: number) {
@@ -307,18 +382,29 @@ export class DoctorController {
     }
 
     // ──────── Doctor Schedule CRUD ────────
+    @ApiOperation({ summary: 'Get all schedules by doctor ID' })
+    @Get('/doctorSchedule/doctor/:doctorId')
+    getSchedulesByDoctorId(@Param('doctorId', ParseIntPipe) doctorId: number) {
+        return this.doctorScheduleService.getAllByDoctorId(doctorId);
+    }
+
+
+    @Roles('ADMIN', 'DOCTOR')
     @ApiOperation({ summary: 'Create a new doctor schedule' })
     @Post('/doctorSchedule')
     createDoctorSchedule(@Body() dto: CreateDoctorSchedule) {
         return this.doctorScheduleService.create(dto);
     }
 
+    // @Roles('ADMIN', 'DOCTOR', 'USER')
+    @Public()
     @ApiOperation({ summary: 'Get doctor schedule by ID' })
     @Get('/doctorSchedule/:id')
     findDoctorSchedule(@Param('id', ParseIntPipe) id: number) {
         return this.doctorScheduleService.findOne(id);
     }
 
+    @Roles('ADMIN', 'DOCTOR')
     @ApiOperation({ summary: 'Update a doctor schedule by ID' })
     @Put('/doctorSchedule/:id')
     updateDoctorSchedule(
@@ -328,6 +414,7 @@ export class DoctorController {
         return this.doctorScheduleService.update(id, dto);
     }
 
+    @Roles('ADMIN', 'DOCTOR')
     @ApiOperation({ summary: 'Delete a doctor schedule by ID' })
     @Delete('/doctorSchedule/:id')
     removeDoctorSchedule(@Param('id', ParseIntPipe) id: number) {

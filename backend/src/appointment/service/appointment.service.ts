@@ -1,7 +1,8 @@
 import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
+    BadRequestException,
+    Injectable,
+    NotFoundException,
+    Logger,
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { EmailService } from 'src/email/email.service';
@@ -13,52 +14,80 @@ import { AppointmentStatus, Prisma } from '@prisma/client';
 import { NotificationType } from '@prisma/client';
 
 enum ReminderOffset {
-  BEFORE_30_MINUTES = 30,
-  BEFORE_1_HOUR = 60,
-  BEFORE_1_DAY = 1440,
+    BEFORE_30_MINUTES = 30,
+    // Only use main reminder - remove multiple notifications
+    // BEFORE_1_HOUR = 60,
+    // BEFORE_1_DAY = 1440,
 }
 
 function getTimeLeftText(from: Date, to: Date): string {
-  const msLeft = to.getTime() - from.getTime();
-  const minutesLeft = Math.floor(msLeft / (60 * 1000));
-  const hoursLeft = Math.floor(minutesLeft / 60);
-  const daysLeft = Math.floor(hoursLeft / 24);
+    const msLeft = to.getTime() - from.getTime();
+    const minutesLeft = Math.floor(msLeft / (60 * 1000));
+    const hoursLeft = Math.floor(minutesLeft / 60);
+    const daysLeft = Math.floor(hoursLeft / 24);
 
-  if (daysLeft > 0) return `${daysLeft} ngày`;
-  if (hoursLeft > 0) return `${hoursLeft} giờ`;
-  return `${minutesLeft} phút`;
+    if (daysLeft > 0) return `${daysLeft} ngày`;
+    if (hoursLeft > 0) return `${hoursLeft} giờ`;
+    return `${minutesLeft} phút`;
 }
 
 
 @Injectable()
 export class AppointmentService {
-  constructor(
-    private prisma: PrismaService,
-    @InjectRedis() private readonly redis: Redis,
-    private readonly emailService: EmailService,
-    private readonly notificationGateway: NotificationGateway,
-  ) {}
+    private readonly logger = new Logger(AppointmentService.name);
 
-  private async scheduleNotificationsForAppointment(data: CreateAppointment, appointmentId: number) {
-    const scheduledTime = new Date(data.scheduledTime).getTime();
+    constructor(
+        private prisma: PrismaService,
+        @InjectRedis() private readonly redis: Redis,
+        private readonly emailService: EmailService,
+        private readonly notificationGateway: NotificationGateway,
+    ) { }
 
-    for (const offsetMinutes of Object.values(ReminderOffset).filter(v => typeof v === 'number') as number[]) {
+    private async safeRedisOperation<T>(operation: () => Promise<T>, fallback?: T): Promise<T | null> {
+        try {
+            return await operation();
+        } catch (error) {
+            this.logger.warn(`Redis operation failed: ${error.message}. Continuing without Redis.`);
+            return fallback || null;
+        }
+    }
+
+    private async scheduleNotificationsForAppointment(data: CreateAppointment, appointmentId: number) {
+        const scheduledTime = new Date(data.scheduledTime).getTime();
+
+        // Create only main reminder (30 minutes before) to avoid duplicate notifications
+        const offsetMinutes = ReminderOffset.BEFORE_30_MINUTES;
         const remindAtTimestamp = scheduledTime - offsetMinutes * 60 * 1000;
-        if (remindAtTimestamp <= Date.now()) continue;
+        
+        // Skip if reminder time has already passed
+        if (remindAtTimestamp <= Date.now()) {
+            console.log(`[Schedule] Skipping notification for appointment ${appointmentId} - remind time has passed`);
+            return;
+        }
 
         const remindAt = new Date(remindAtTimestamp);
-        const timeLeftText = getTimeLeftText(remindAt, new Date(scheduledTime));
+        
+        // Format time for Vietnamese locale
+        const formattedTime = new Date(data.scheduledTime).toLocaleString('vi-VN', {
+            timeZone: 'Asia/Ho_Chi_Minh',
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+        });
 
         const dbNotification = await this.prisma.notification.create({
-        data: {
-            userId: data.userId,
-            appointmentId,
-            type: NotificationType.APPOINTMENT,
-            title: 'Nhắc lịch khám',
-            content: `Bạn có lịch khám vào lúc ${data.scheduledTime} (còn ${timeLeftText} nữa)`,
-            remindAt,
-            scheduledTime: new Date(data.scheduledTime),
-        },
+            data: {
+                userId: data.userId,
+                appointmentId,
+                type: NotificationType.APPOINTMENT,
+                title: 'Nhắc lịch khám',
+                content: `Bạn có lịch khám vào lúc ${formattedTime}`,
+                remindAt,
+                scheduledTime: new Date(data.scheduledTime),
+            },
         });
 
         const redisNotification = {
@@ -71,42 +100,60 @@ export class AppointmentService {
             scheduledTime: dbNotification.scheduledTime.toISOString(),
         };
 
-        await this.redis.zadd(
-        `notifications:${data.userId}`,
-        remindAtTimestamp,
-        JSON.stringify(redisNotification),
-        );
-    }
+        // Use safe Redis operation
+        await this.safeRedisOperation(async () => {
+            await this.redis.zadd(
+                `notifications:${data.userId}`,
+                remindAtTimestamp,
+                JSON.stringify(redisNotification),
+            );
+        });
+
+        console.log(`[Schedule] Created single notification for appointment ${appointmentId}, remind at: ${remindAt.toISOString()}`);
     }
 
 
     async create(data: CreateAppointment) {
-        const conflict = await this.prisma.appointment.findFirst({
+        const doctor = await this.prisma.doctor.findUnique({
+            where: { doctorId: data.doctorId },
+        });
+
+        if (!doctor) {
+            throw new BadRequestException('Doctor not found');
+        }
+
+        const slotCapacity = doctor.slotCapacity;
+
+        // 2. Đếm số lịch hẹn đã có tại slot này
+        const existingAppointmentsCount = await this.prisma.appointment.count({
             where: {
-            doctorId: data.doctorId,
-            scheduledTime: data.scheduledTime,
+                doctorId: data.doctorId,
+                scheduledTime: data.scheduledTime,
+                status: {
+                    in: [AppointmentStatus.PENDING, AppointmentStatus.SCHEDULED],
+                },
             },
         });
 
-        if (conflict) {
-            throw new BadRequestException('Doctor already has an appointment at this time');
+        if (existingAppointmentsCount >= slotCapacity) {
+            throw new BadRequestException(`Slot đã đầy. Sức chứa tối đa là ${slotCapacity} người.`);
         }
 
-       const appointment = await this.prisma.appointment.create({
+        const appointment = await this.prisma.appointment.create({
             data: {
                 doctorId: data.doctorId,
                 userId: data.userId,
                 serviceId: data.serviceId,
                 scheduledTime: data.scheduledTime,
                 note: data.note,
-                status: AppointmentStatus.PENDING,
+                status: data.status || AppointmentStatus.PENDING,
             },
             include: {
                 doctor: {
-                include: {
-                    specialty: true, //lấy thông tin chuyên khoa
-                    user: true, //lấy thông tin người dùng của bác sĩ
-                },
+                    include: {
+                        specialty: true, //lấy thông tin chuyên khoa
+                        user: true, //lấy thông tin người dùng của bác sĩ
+                    },
                 },
                 user: true,    //người đặt lịch
                 service: true, //lấy thông tin dịch vụ
@@ -115,7 +162,7 @@ export class AppointmentService {
 
 
 
-    await this.scheduleNotificationsForAppointment(data, appointment.appointmentId);
+        await this.scheduleNotificationsForAppointment(data, appointment.appointmentId);
 
         const user = await this.prisma.user.findUnique({
             where: { userId: data.userId },
@@ -127,7 +174,7 @@ export class AppointmentService {
             appointmentId: appointment.appointmentId,
             scheduledTime: data.scheduledTime,
         });
-        
+
         return appointment;
     }
 
@@ -135,13 +182,16 @@ export class AppointmentService {
     async getAllAppointmentFilter(
         page: number,
         limit: number,
-        filters: { userId?: string; status?: string }
-    ) {
-        // Xây dựng mệnh đề `where` một cách linh hoạt
+        filters: { userId?: string; status?: string; doctorId?: string }
+        ) {
         const whereClause: Prisma.AppointmentWhereInput = {};
 
         if (filters.userId) {
             whereClause.userId = Number(filters.userId);
+        }
+
+        if (filters.doctorId) {
+            whereClause.doctorId = Number(filters.doctorId);
         }
 
         if (filters.status) {
@@ -156,42 +206,53 @@ export class AppointmentService {
 
         const appointments = await this.prisma.appointment.findMany({
             where: whereClause,
+            orderBy: { createdAt: 'desc' },
             skip,
             take: limit,
             include: {
-                doctor: {
-                    include: {
-                        user: true,
-                        specialty: true,
-                    },
-                },
+            doctor: {
+                include: {
                 user: true,
-                feedback: true,
-                service: true,
-                followUps: true,
-                payments: true,
+                specialty: true,
+                schedules: true,
+                },
+            },
+            user: true,
+            feedback: true,
+            service: true,
+            followUps: true,
+            payments: true,
             },
         });
 
         return {
             data: appointments,
             meta: {
-                total,
-                page,
-                limit,
-                totalPages: Math.ceil(total / limit),
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit),
             },
         };
     }
 
-    async getAppointmentCounts(userId: number) {
+
+    async getAppointmentCounts(filters: { userId?: number; doctorId?: number }) {
+        const whereClause: Prisma.AppointmentWhereInput = {};
+
+        if (filters.userId) {
+            whereClause.userId = filters.userId;
+        }
+
+        if (filters.doctorId) {
+            whereClause.doctorId = filters.doctorId;
+        }
+
         const countsByStatus = await this.prisma.appointment.groupBy({
             by: ['status'],
-            where: {
-                userId: userId,
-            },
+            where: whereClause,
             _count: {
-                status: true,
+            status: true,
             },
         });
 
@@ -206,7 +267,7 @@ export class AppointmentService {
         countsByStatus.forEach((item) => {
             result[item.status] = item._count.status;
         });
-        
+
         result.ALL = Object.values(result).reduce((sum, count) => sum + count, 0);
 
         return result;
@@ -216,11 +277,11 @@ export class AppointmentService {
         const appointment = await this.prisma.appointment.findUnique({
             where: { appointmentId: id },
             include: {
-            doctor: true,
-            user: true,
-            feedback: true,
-            followUps: true,
-            payments: true,
+                doctor: true,
+                user: true,
+                feedback: true,
+                followUps: true,
+                payments: true,
             },
         });
 
@@ -241,7 +302,7 @@ export class AppointmentService {
         const appointment = await this.prisma.appointment.findUnique({
             where: { appointmentId: id },
             include: {
-                user: true, 
+                user: true,
                 doctor: {
                     include: {
                         specialty: true,
@@ -254,7 +315,7 @@ export class AppointmentService {
         if (!appointment) {
             throw new NotFoundException(`Appointment ID ${id} không tồn tại`);
         }
-        
+
         const updatedAppointment = await this.prisma.appointment.update({
             where: { appointmentId: id },
             data: { status },
@@ -280,7 +341,7 @@ export class AppointmentService {
                 );
             } catch (emailError) {
                 console.error(
-                    `[Email Service] Failed to send status update email for appointment ${id}:`, 
+                    `[Email Service] Failed to send status update email for appointment ${id}:`,
                     emailError
                 );
             }
@@ -316,40 +377,41 @@ export class AppointmentService {
     async cancelAppointment(id: number, reason?: string) {
         const appointment = await this.prisma.appointment.findUnique({
             where: { appointmentId: id },
-                include: { notifications: true },
-            });
+            include: { notifications: true },
+        });
 
-            if (!appointment) {
-                throw new NotFoundException(`Lịch hẹn ID ${id} không tồn tại`);
-            }
+        if (!appointment) {
+            throw new NotFoundException(`Lịch hẹn ID ${id} không tồn tại`);
+        }
 
-            if (appointment.status === 'COMPLETED') {
-                throw new BadRequestException('Không thể hủy lịch hẹn đã hoàn thành');
-            }
+        if (appointment.status === 'COMPLETED') {
+            throw new BadRequestException('Không thể hủy lịch hẹn đã hoàn thành');
+        }
 
-            if (appointment.status === 'CANCELLED') {
-                throw new BadRequestException('Lịch hẹn đã bị hủy trước đó');
-            }
+        if (appointment.status === 'CANCELLED') {
+            throw new BadRequestException('Lịch hẹn đã bị hủy trước đó');
+        }
 
-            //Cập nhật trạng thái lịch hẹn
-            await this.prisma.appointment.update({
-                where: { appointmentId: id },
-                data: {
-                    status: 'CANCELLED'
-                },
-            });
+        //Cập nhật trạng thái lịch hẹn
+        await this.prisma.appointment.update({
+            where: { appointmentId: id },
+            data: {
+                status: 'CANCELLED'
+            },
+        });
 
-            //Xóa notification trong DB
-            const notifications = await this.prisma.notification.findMany({
-                where: {
-                    scheduledTime: appointment.scheduledTime,
-                    userId: appointment.userId,
-                    type: 'APPOINTMENT',
-                },
-            });
+        //Xóa notification trong DB
+        const notifications = await this.prisma.notification.findMany({
+            where: {
+                scheduledTime: appointment.scheduledTime,
+                userId: appointment.userId,
+                type: 'APPOINTMENT',
+            },
+        });
 
-            for (const notify of notifications) {
-                // Xoá Redis
+        for (const notify of notifications) {
+            // Xoá Redis with safe operation
+            await this.safeRedisOperation(async () => {
                 await this.redis.zrem(
                     `notifications:${notify.userId}`,
                     JSON.stringify({
@@ -362,12 +424,13 @@ export class AppointmentService {
                         scheduledTime: notify.scheduledTime.toISOString(),
                     })
                 );
+            });
 
-                //Xoá DB
-                await this.prisma.notification.delete({
-                    where: { notificationId: notify.notificationId },
-                });
-            }
+            //Xoá DB
+            await this.prisma.notification.delete({
+                where: { notificationId: notify.notificationId },
+            });
+        }
         return { message: 'Hủy lịch hẹn và xoá thông báo thành công' };
     }
 

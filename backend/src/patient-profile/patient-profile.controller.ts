@@ -1,4 +1,3 @@
-// src/patient-profile/patient-profile.controller.ts
 import {
   Controller,
   Post,
@@ -8,23 +7,35 @@ import {
   Res,
   BadRequestException,
   Param,
+  Body,
+  Put,
+  
 } from '@nestjs/common';
-import { ApiTags, ApiConsumes, ApiBody, ApiOperation } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiConsumes,
+  ApiBody,
+  ApiOperation,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { Multer } from 'multer';
 import { Response } from 'express';
-import * as xlsx from 'xlsx';
+import type { Multer } from 'multer';
+import * as xlsx from 'node-xlsx';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { PatientProfileService } from './patient-profile.service';
 import { PatientImportRowDto } from './DTO/PatientImportRow.dto';
+import { UpdatePatientProfile } from './DTO/UpdatePatientProfile.dto';
+import { Req, ForbiddenException, NotFoundException } from '@nestjs/common';
+import { Request } from 'express';
+import { Public } from '../auth/guard/auth.guard';
 
 @ApiTags('Patient Profile')
+@ApiBearerAuth()
 @Controller('patient-profile')
 export class PatientProfileController {
-  constructor(
-    private readonly patientProfileService: PatientProfileService,
-  ) {}
+  constructor(private readonly patientProfileService: PatientProfileService) {}
 
   @Post('import')
   @ApiOperation({ summary: 'Bulk import patient profiles from Excel/CSV' })
@@ -50,15 +61,26 @@ export class PatientProfileController {
     failed: number;
     results: Array<{ success: boolean; userId?: number; error?: string }>;
   }> {
-    // Parse workbook
-    const workbook = xlsx.read(file.buffer, { type: 'buffer' });
-    const sheetName = workbook.SheetNames[0];
-    const rawRows = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]) as any[];
+    const workbook = xlsx.parse(file.buffer);
+    const rawRows = workbook[0].data.slice(1).map((row: any[]) => ({
+      'User ID': row[0],
+      'Insurance': row[1],
+      'Allergies': row[2],
+      'Chronic Diseases': row[3],
+      'Obstetric History': row[4],
+      'Surgical History': row[5],
+      'Family History': row[6],
+      'Social History': row[7],
+      'Medication History': row[8],
+    })) as any[];
 
-    const results: Array<{ success: boolean; userId?: number; error?: string }> = [];
+    const results: Array<{
+      success: boolean;
+      userId?: number;
+      error?: string;
+    }> = [];
 
     for (const raw of rawRows) {
-      // 1) Map to DTO
       const dto = plainToInstance(PatientImportRowDto, {
         userId: raw['User ID'],
         insurance: raw['Insurance'],
@@ -71,11 +93,10 @@ export class PatientProfileController {
         medicationHistory: raw['Medication History'],
       });
 
-      // 2) Validate
       const errors = await validate(dto);
       if (errors.length) {
         const errMsgs = errors
-          .map(e => Object.values(e.constraints || {}).join(', '))
+          .map((e) => Object.values(e.constraints || {}).join(', '))
           .join('; ');
         results.push({
           success: false,
@@ -85,7 +106,6 @@ export class PatientProfileController {
         continue;
       }
 
-      // 3) Save via service
       try {
         const created = await this.patientProfileService.create({
           userId: dto.userId,
@@ -110,62 +130,65 @@ export class PatientProfileController {
 
     return {
       total: rawRows.length,
-      imported: results.filter(r => r.success).length,
-      failed: results.filter(r => !r.success).length,
+      imported: results.filter((r) => r.success).length,
+      failed: results.filter((r) => !r.success).length,
       results,
     };
   }
+  
 
-  @Get('export')
-  @ApiOperation({ summary: 'Export patient profiles to Excel' })
-  async exportPatientProfiles(@Res() res: Response): Promise<void> {
-    // Fetch up to 1000 profiles
-    const { data: profiles } = await this.patientProfileService.findAll(1, 1000);
+  @Get(':userId/health-analytics')
+  @ApiOperation({ summary: 'Get health analytics for a patient by userId' })
+  async getHealthAnalytics(@Param('userId') userId: number) {
+    return this.patientProfileService.getHealthAnalytics(userId);
+  }
 
-    // Map to sheet rows
-    const sheetData = profiles.map(p => ({
-      'User ID': p.userId,
-      'Insurance': p.insurance,
-      'Allergies': p.allergies,
-      'Chronic Diseases': p.chronicDiseases,
-      'Obstetric History': p.obstetricHistory,
-      'Surgical History': p.surgicalHistory,
-      'Family History': p.familyHistory,
-      'Social History': p.socialHistory,
-      'Medication History': p.medicationHistory,
-      // Export các trường chung nếu có trong user
-      ...(p.user && {
-        'Gender': p.user.gender ?? '',
-        'Date of Birth': p.user.dateOfBirth ?? '',
-        'Address': p.user.address ?? '',
-      })
-    }));
+  // ✅ Update profile by userId
+  @Get('by-user/:userId')
+@ApiOperation({ summary: 'Lấy hồ sơ bệnh nhân theo userId' })
+async getPatientProfileByUserId(@Param('userId') userId: number) {
+  let profile = await this.patientProfileService.findByUserId(Number(userId));
 
-    const worksheet = xlsx.utils.json_to_sheet(sheetData);
-    const workbook = xlsx.utils.book_new();
-    xlsx.utils.book_append_sheet(workbook, worksheet, 'Patient Profiles');
-
-    const buffer = xlsx.write(workbook, {
-      bookType: 'xlsx',
-      type: 'buffer',
+  if (!profile) {
+    // Nếu chưa có thì tạo hồ sơ rỗng
+    profile = await this.patientProfileService.create({
+      userId: Number(userId),
+      insurance: '',
+      allergies: '',
+      chronicDiseases: '',
+      obstetricHistory: '',
+      surgicalHistory: '',
+      familyHistory: '',
+      socialHistory: '',
+      medicationHistory: '',
     });
-
-    res.setHeader(
-      'Content-Disposition',
-      'attachment; filename="patient-profiles.xlsx"',
-    );
-    res.setHeader(
-      'Content-Type',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    );
-    res.send(buffer);
   }
 
-  @Get(':patientId/health-analytics')
-  @ApiOperation({ summary: 'Get health analytics for a patient' })
-  async getHealthAnalytics(
-    @Param('patientId') patientId: number
-  ) {
-    return this.patientProfileService.getHealthAnalytics(patientId);
-  }
+  return profile;
+}
+
+
+
+@Put('by-user/:userId')
+@ApiOperation({ summary: 'Cập nhật hồ sơ bệnh nhân theo userId' })
+async updatePatientProfileByUserId(
+  @Param('userId') userId: number,
+  @Body() dto: UpdatePatientProfile,
+  @Req() req: Request,
+) {
+  const currentUser = req.user as { role: string; userId: number };
+
+  // ✅ USER không được phép update
+  // if (currentUser.role === 'USER') {
+  //   throw new ForbiddenException('Bạn không có quyền cập nhật hồ sơ.');
+  // }
+
+  return this.patientProfileService.updateByUserId(userId, dto);
+}
+
+@Get('allUser')
+@ApiOperation({ summary: 'Lấy tất cả hồ sơ bệnh nhân' })
+async getAllPatientProfiles() {
+  return this.patientProfileService.findAll();
+}
 }

@@ -151,7 +151,7 @@ export class DoctorService {
 
         const totalPages = Math.ceil(totalCount / limit);
         return {
-            message: "Request successfully handled",
+            message: "Request successfully handled get all",
             code: 200,
             data: doctors,
             meta: {
@@ -186,7 +186,7 @@ export class DoctorService {
         return doctor;
     }
 
-    // ✏️ Cập nhật bác sĩ
+    //Cập nhật bác sĩ
     async updateDoctor(id: number, dto: UpdateDoctor) {
         const doctor = await this.prisma.doctor.findUnique({
             where: { doctorId: id },
@@ -248,7 +248,7 @@ export class DoctorService {
         };
     }
 
-    // ❌ Xoá bác sĩ
+    //Xoá bác sĩ
     async deleteDoctor(id: number) {
         const doctor = await this.prisma.doctor.findUnique({
             where: { doctorId: id },
@@ -360,6 +360,43 @@ export class DoctorService {
         };
     }
 
+   async updateDoctorRating(doctorId: number, newRating: number) {
+        const doctor = await this.prisma.doctor.findUnique({
+            where: { doctorId },
+        });
+
+        if (!doctor) {
+            throw new NotFoundException(`Doctor with ID ${doctorId} not found`);
+        }
+
+        if (newRating < 0 || newRating > 5) {
+            throw new BadRequestException('Rating must be between 0 and 5');
+        }
+
+        // Nếu rating cũ null (chưa có đánh giá nào), lấy newRating luôn
+        const currentRating = doctor.rating ?? newRating;
+        const averageRating = (currentRating + newRating) / 2;
+
+        const updatedDoctor = await this.prisma.doctor.update({
+            where: { doctorId },
+            data: {
+                rating: averageRating,
+            },
+            include: {
+                user: true,
+                specialty: true,
+                hospital: true,
+                schedules: true,
+                appointments: true,
+                achievements: true,
+            },
+        });
+
+        return {
+            message: 'Doctor rating updated successfully.',
+            doctor: updatedDoctor,
+        };
+    }
 
     async getTopRatedDoctors() {
         return this.prisma.doctor.findMany({
@@ -408,4 +445,99 @@ export class DoctorService {
             data: doctor,
         }
     }
+
+    getCountOfDoctors() {
+        return this.prisma.doctor.count().then(count => {
+            return {
+                message: "Request successfully handled",
+                code: 200,
+                data: count,
+            };
+        });
+    }
+
+    async getDoctorsByUserIdsPaginated(
+        userIds: number[],
+        page = 1,
+        limit = 10
+    ) {
+        const skip = (page - 1) * limit;
+
+        // Bỏ trùng
+        const uniqueUserIds = Array.from(new Set(userIds));
+
+        // Lấy danh sách userId có role là DOCTOR
+        const doctorUsers = await this.prisma.user.findMany({
+            where: {
+                userId: { in: uniqueUserIds },
+                role: 'DOCTOR',
+            },
+            select: { userId: true },
+        });
+
+        const doctorUserIds = doctorUsers.map(user => user.userId);
+
+        if (doctorUserIds.length === 0) {
+            return {
+                message: 'No doctor users found in the given list.',
+                data: [],
+                meta: {
+                    total: 0,
+                    page,
+                    limit,
+                    totalPages: 0,
+                },
+            };
+        }
+
+        const total = await this.prisma.doctor.count({
+            where: {
+                userId: { in: doctorUserIds },
+            },
+        });
+
+        const doctors = await this.prisma.doctor.findMany({
+            where: {
+                userId: { in: doctorUserIds },
+            },
+            skip,
+            take: limit,
+            include: {
+                user: true,
+                specialty: true,
+                hospital: true,
+                achievements: true,
+                appointments: {
+                    include: {
+                        feedback: true,
+                    },
+                },
+            },
+        });
+
+        // Tính số review cho từng bác sĩ
+        const doctorsWithReviewCount = doctors.map(doctor => {
+            const reviewCount = doctor.appointments.filter(a => a.feedback !== null).length;
+            const { appointments, ...rest } = doctor;
+            return {
+                ...rest,
+                reviews: reviewCount,
+            };
+        });
+
+        const totalPages = Math.ceil(total / limit);
+
+        return {
+            message: 'Doctors fetched successfully.',
+            data: doctorsWithReviewCount,
+            meta: {
+                total,
+                page,
+                limit,
+                totalPages,
+            },
+        };
+    }
+
+
 }

@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    // "ignoreDeprecations": "6.0",
     "module": "commonjs",
     "declaration": true,
     "removeComments": true,
@@ -9,10 +10,8 @@
     "target": "ES2023",
     "sourceMap": true,
     "outDir": "./dist",
-    "paths": {
-      "src/*": ["./src/*"],
-      "prisma/*": ["./prisma/*"]
-    },
+    "baseUrl": "./",
+    "ignoreDeprecations": "6.0",
     "incremental": true,
     "skipLibCheck": true,
     "strictNullChecks": true,

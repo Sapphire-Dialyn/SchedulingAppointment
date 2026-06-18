@@ -6,8 +6,11 @@ import { CreateAppointment, UpdateAppointment, UpdateAppointmentStatusDto } from
 import { CreateFeedback, UpdateFeedback } from './DTO';
 import { CreateFollowUp, UpdateFollowUp } from './DTO';
 import { CreateNotification, UpdateNotification } from './DTO';
+import { CreateBroadcastNotification } from './DTO/CreateBroadcastNotification.dto';
 import { FollowUpService } from './service/followUp.service';
 import { NotificationService } from './service/notification.service';
+import { NotificationGateway } from './service/notification.gateway';
+import { Roles } from 'src/auth/guard/roles.guard';
 
 @Controller('appointment')
 export class AppointmentController {
@@ -17,30 +20,43 @@ export class AppointmentController {
         private readonly feedback: FeedbackService,
         private readonly followUp: FollowUpService,
         private readonly notification: NotificationService,
+        private readonly notificationGateway: NotificationGateway,
     ) { }
 
     //apointment controller
+    @Roles('USER')
     @ApiOperation({ summary: 'Create a new appointment' })
     @Post()
     async createAppointment(@Body() data: CreateAppointment) {
         return this.appointment.create(data);
     }
 
+    @Roles('USER', 'DOCTOR')
     @Get('counts')
     @ApiOperation({ summary: 'Lấy số lượng cuộc hẹn theo từng trạng thái' })
-    @ApiQuery({ name: 'userId', required: true, description: 'ID của người dùng' })
-    async getCounts(@Query('userId') userId: number) {
-        return this.appointment.getAppointmentCounts(userId);
+    @ApiQuery({ name: 'userId', required: false, description: 'ID của người dùng (patient)' })
+    @ApiQuery({ name: 'doctorId', required: false, description: 'ID của bác sĩ' })
+    async getCounts(
+    @Query('userId') userId?: string,
+    @Query('doctorId') doctorId?: string,
+    ) {
+        return this.appointment.getAppointmentCounts({
+            userId: userId ? +userId : undefined,
+            doctorId: doctorId ? +doctorId : undefined,
+        });
     }
+
 
     @ApiOperation({ summary: 'Get all appointments with pagination' })
     @Get()
     @ApiQuery({ name: 'page', required: false, description: 'Số trang', example: 1 })
     @ApiQuery({ name: 'limit', required: false, description: 'Số lượng trên một trang', example: 10 })
     @ApiQuery({ name: 'userId', required: false, description: 'ID của người dùng', example: '1' })
+    @ApiQuery({ name: 'doctorId', required: false, description: 'ID của bác sĩ', example: '1' })
     @ApiQuery({ name: 'status', required: false, description: 'Trạng thái cuộc hẹn', example: 'SCHEDULED' })
     async getAllAppointmentFilter(
         @Query('userId') userId?: string,
+        @Query('doctorId') doctorId?: string,
         @Query('status') status?: string,
         @Query('page') page?: string,
         @Query('limit') limit?: string,
@@ -48,17 +64,19 @@ export class AppointmentController {
         const pageNumber = page ? parseInt(page, 10) : 1;
         const limitNumber = limit ? parseInt(limit, 10) : 10;
 
-        const filters = { userId, status };
+        const filters = { userId, status, doctorId};
 
         return this.appointment.getAllAppointmentFilter(pageNumber, limitNumber, filters);
     }
 
+    @Roles('ADMIN')
     @ApiOperation({ summary: 'Get appointment statistics' })
     @Get('statistics')
     async getAppointmentStatistics() {
         return this.appointment.getDashboardStats();
     }
 
+    @Roles('ADMIN', 'DOCTOR', 'USER')
     @ApiOperation({ summary: 'Get appointment by ID' })
     @Get(':id')
     async getAppointmentById(
@@ -67,6 +85,7 @@ export class AppointmentController {
         return this.appointment.getAppointmentById(id);
     }
 
+    @Roles('ADMIN')
     @ApiOperation({ summary: 'Update appointment' })
     @Put(':id')
     async updateAppointment(
@@ -76,6 +95,7 @@ export class AppointmentController {
         return this.appointment.updateAppointment(id, data);
     }
 
+    @Roles('ADMIN', 'DOCTOR', 'USER')
     @ApiOperation({ summary: 'Update appointment status' })
     @Patch(':id/status')
     async updateAppointmentStatus(
@@ -87,38 +107,14 @@ export class AppointmentController {
     return this.appointment.updateStatus(id, status);
     }
 
+
+    @Roles('ADMIN', 'DOCTOR', 'USER')
     @ApiOperation({ summary: 'Cancel appointment' })
     @Delete(':id')
     async deleteAppointment(
         @Param('id', ParseIntPipe) id: number
     ) {
         return this.appointment.cancelAppointment(id);
-    }
-
-    @ApiOperation({ summary: 'Get appointments today by doctor ID' })
-    @ApiQuery({ name: 'page', required: false, example: 1 })
-    @ApiQuery({ name: 'limit', required: false, example: 10 })
-    @Get('doctor/:doctorId')
-    async getAppointmentsByDoctorId(
-        @Param('doctorId', ParseIntPipe) doctorId: number,
-        @Query('page') page?: string,
-        @Query('limit') limit?: string,
-    ) {
-        const pageNumber = page ? parseInt(page) : 1;
-        const limitNumber = limit ? parseInt(limit) : 10;
-        return this.appointment.getTodaysAppointmentsByDoctor(doctorId, pageNumber, limitNumber);
-    }
-
-    @ApiOperation({ summary: 'Get appointments by patient ID' })
-    @Get('patient/:patientId')
-    async getAppointmentsByPatientId(
-        @Param('patientId', ParseIntPipe) patientId: number,
-        @Query('page') page?: string,
-        @Query('limit') limit?: string,
-    ) {
-        const pageNumber = page ? parseInt(page) : 1;
-        const limitNumber = limit ? parseInt(limit) : 10;
-        return this.appointment.getAppointmentsByUserId(patientId, pageNumber, limitNumber);
     }
 
     @ApiOperation({ summary: 'Get doctor with most appointments' })
@@ -128,7 +124,6 @@ export class AppointmentController {
     }
 
     //Feedback controller
-
     @ApiOperation({ summary: 'Create feedback for an appointment' })
     @Post('feedback')
     async createFeedback(@Body() data: CreateFeedback) {
@@ -180,8 +175,9 @@ export class AppointmentController {
         return this.followUp.createFollowUp(data);
     }
 
+    @Roles('ADMIN', 'DOCTOR', 'USER')
     @ApiOperation({ summary: 'Get all follow-ups with pagination' })
-    @Get('follow-up')
+    @Get('follow-up/get-all')
     @ApiQuery({ name: 'page', required: false, example: 1 })
     @ApiQuery({ name: 'limit', required: false, example: 10 })
     async getAllFollowUps(
@@ -201,7 +197,7 @@ export class AppointmentController {
         return this.followUp.getFollowUpById(id);
     }
 
-
+    @Roles('ADMIN', 'DOCTOR', 'USER')
     @ApiOperation({ summary: 'Get follow-ups by appointment ID' })
     @Get('follow-up/appointment/:appointmentId')
     async getFollowUpsByAppointmentId(
@@ -209,14 +205,6 @@ export class AppointmentController {
     ) {
         return this.followUp.getFollowUpsByAppointmentId(appointmentId);
     }
-
-    // @Put('follow-up/:id')
-    // async updateFollowUp(
-    //     @Param('id', ParseIntPipe) id: number,
-    //     @Body() data: UpdateFollowUp
-    // ) {
-    //     return this.followUpService.updateFollowUp(id, data);
-    // }
 
     @ApiOperation({ summary: 'Delete follow-up by ID' })
     @Delete('follow-up/:id')
@@ -294,5 +282,41 @@ export class AppointmentController {
         @Param('id', ParseIntPipe) id: number
     ) {
         return this.notification.deleteNotification(id);
+    }
+
+    @ApiOperation({ summary: 'Broadcast notification to all users' })
+    @Post('notification/broadcast')
+    async broadcastNotification(@Body() data: CreateBroadcastNotification) {
+        try {
+            // Create notifications for all users
+            const result = await this.notification.createBroadcastNotification({
+                title: data.title,
+                content: data.content,
+                type: data.type
+            });
+
+            // Broadcast to all connected users via WebSocket
+            const broadcastData = {
+                type: data.type,
+                title: data.title,
+                content: data.content,
+                createdAt: new Date().toISOString(),
+                isBroadcast: true
+            };
+
+            this.notificationGateway.broadcastToAll(broadcastData);
+
+            return {
+                success: true,
+                message: 'Notification broadcasted successfully',
+                data: result
+            };
+        } catch (error) {
+            return {
+                success: false,
+                message: 'Failed to broadcast notification',
+                error: error.message
+            };
+        }
     }
 }

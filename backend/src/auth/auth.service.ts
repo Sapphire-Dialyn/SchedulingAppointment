@@ -9,11 +9,13 @@ import { RegisterDTO } from "./DTO/Register.dto";
 import { UserService } from "src/user/user.service";
 import { EmailService } from "src/email/email.service";
 import { CreateUserDto } from "src/user/DTO";
-import { use } from "passport";
+import { Redis } from 'ioredis';
+import { InjectRedis } from "@nestjs-modules/ioredis";
 
 @Injectable()
 export class AuthService {
     constructor(
+        @InjectRedis() private readonly redis: Redis,
         private readonly prismaService: PrismaService,
         private readonly userService: UserService,
         private readonly jwtService: JwtService,
@@ -34,13 +36,61 @@ export class AuthService {
     }
 
     async register(data: CreateUserDto) {
-        const user = await this.userService.createUser(data);
-        const { accessToken, refreshToken } = await this.generateToken(user);
-        await this.saveToken(user.userId, accessToken, refreshToken);
-        await this.emailService.sendVerificationEmail(user.email, user.fullName, accessToken);
-        return {
-            message: 'Đăng ký thành công. Vui lòng kiểm tra email để xác thực tài khoản.',
-        };
+        try {
+            const user = await this.userService.createUser(data);
+
+            try {
+                await this.prismaService.patientProfile.create({
+                    data: {
+                        userId: user.userId,
+                        insurance: '',
+                        allergies: '',
+                        chronicDiseases: '',
+                        obstetricHistory: '',
+                    }
+                });
+            } catch (profileError) {
+                // If patient profile creation fails, rollback user creation
+                await this.prismaService.user.delete({
+                    where: { userId: user.userId }
+                }).catch(() => {}); // Ignore rollback errors
+                
+                console.error('Patient profile creation failed:', profileError);
+                throw new BadRequestException('Có lỗi xảy ra khi tạo hồ sơ bệnh nhân. Vui lòng thử lại.');
+            }
+
+            try {
+                const { accessToken, refreshToken } = await this.generateToken(user);
+                await this.saveToken(user.userId, accessToken, refreshToken);
+                await this.emailService.sendVerificationEmail(user.email, user.fullName, accessToken);
+            } catch (tokenError) {
+                console.error('Token generation or email sending failed:', tokenError);
+                // User is created, profile is created, but token/email failed
+                // This is not critical, user can still login later
+            }
+
+            return {
+                message: 'Đăng ký thành công. Vui lòng kiểm tra email để xác thực tài khoản.',
+                code: 201,
+                success: true,
+                data: {
+                    accountId: user.userId.toString(),
+                    email: user.email,
+                    fullName: user.fullName,
+                    role: user.role,
+                    status: user.isActive,
+                    createdAt: user.createdAt.toISOString()
+                }
+            };
+        } catch (error) {
+            // Handle specific user creation errors that come from userService
+            if (error instanceof BadRequestException) {
+                throw error; // Re-throw BadRequestException from userService (email/phone already exists)
+            }
+            
+            console.error('Registration error:', error);
+            throw new BadRequestException('Có lỗi xảy ra trong quá trình đăng ký. Vui lòng thử lại.');
+        }
     }
 
     async verifyEmail(token: string) {
@@ -51,6 +101,7 @@ export class AuthService {
             },
             include: { user: true },
         });
+
 
         if (!tokenRecord) {
             throw new BadRequestException('Token không hợp lệ hoặc đã hết hạn');
@@ -68,6 +119,34 @@ export class AuthService {
         return { message: 'Tài khoản đã được xác thực thành công.' };
     }
 
+     async sendCode(email: string) {
+        const user = await this.prismaService.user.findUnique({ where: { email } });
+
+        if (!user) {
+            throw new NotFoundException(`User with email ${email} not found`);
+        }
+
+        const code = Math.floor(100000 + Math.random() * 900000).toString();
+
+        await this.redis.set(`reset-code:${email}`, code, 'EX', 900); // Lưu mã xác thực vào Redis với thời gian hết hạn 15 phút
+
+        await this.emailService.sendResetCode(email, code);
+
+        return { message: 'Reset code has been sent to your email.' };
+    }
+
+    async verifyCode(email: string, code: string) {
+        const storedCode = await this.redis.get(`reset-code:${email}`);
+        if (!storedCode) {
+            throw new BadRequestException('Mã xác thực không hợp lệ hoặc đã hết hạn');
+        }
+        if (storedCode !== code) {
+            throw new BadRequestException('Mã xác thực không chính xác');
+        }
+        // Xóa mã xác thực sau khi xác minh thành công
+        await this.redis.del(`reset-code:${email}`);
+        return { message: 'Mã xác thực hợp lệ' };
+    }
 
     async logout(userReq: any, refreshToken: string) {
         const user = await this.getMyProfile(userReq);
@@ -76,6 +155,21 @@ export class AuthService {
             throw new BadRequestException('Refresh token is required');
         }
 
+        // Option 1: Logout khỏi tất cả devices (recommended for security)
+        // Xóa tất cả tokens của user này
+        const deletedTokens = await this.prismaService.token.deleteMany({
+            where: { userId: user.userId },
+        });
+
+        if (deletedTokens.count > 0) {
+            return { 
+                message: 'Logout successful from all devices',
+                deletedTokens: deletedTokens.count 
+            };
+        }
+
+        // Option 2: Chỉ logout khỏi device hiện tại (backup)
+        // Tìm và xóa token cụ thể
         const tokens = await this.prismaService.token.findMany({
             where: { userId: user.userId },
         });
@@ -86,7 +180,7 @@ export class AuthService {
                 await this.prismaService.token.delete({
                     where: { tokenId: tokenRecord.tokenId },
                 });
-                return { message: 'Logout successful' };
+                return { message: 'Logout successful from current device' };
             }
         }
 

@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPip
 import { AuthService } from "./auth.service";
 import { LoginUserDto } from "./DTO/LoginUser.dto";
 import { AuthGuard as JwtAuthGuard, Public } from './guard/auth.guard';
+import { SendOTPDto } from "./DTO/SendOTP.dto";
 // import { AuthGuard as PassportAuthGuard } from '@nestjs/passport';
 
 
@@ -11,6 +12,8 @@ import { LogoutDto } from "./DTO/Logout.dto";
 import { RefreshTokenDto } from "src/user/DTO/RefreshToken.dto";
 import { RegisterDTO } from "./DTO/Register.dto";
 import { GoogleAuthGuard } from "./guard/google-auth.guard";
+import { CreateUserDto } from "src/user/DTO";
+import { VerifyOtpDto } from "./DTO/VerifyOtp.dto";
 
 
 @Controller('auth')
@@ -28,7 +31,7 @@ export class AuthController {
 
     @Public()
     @Post('register')
-    async register(@Body() data: RegisterDTO) {
+    async register(@Body() data: CreateUserDto) {
         return this.authService.register(data);
     }
 
@@ -38,10 +41,22 @@ export class AuthController {
         return this.authService.verifyEmail(token);
     }
 
+    @Public()
+    @Post('send-otp')
+    async sendOTP(@Body() body: SendOTPDto) {
+        return this.authService.sendCode(body.email);
+    }
+
+
+    @Public()
+    @Post('verify-otp')
+    async verifyOTP(@Body() body: VerifyOtpDto) {
+        return this.authService.verifyCode(body.email, body.code);
+    }
 
     @Post('logout')
-    async logout(@Req() req, @Body() refreshToken: string) {
-        return this.authService.logout(req.user, refreshToken);
+    async logout(@Req() req, @Body() body: LogoutDto) {
+        return this.authService.logout(req.user, body.refreshToken);
     }
 
     @Public()
@@ -73,20 +88,27 @@ export class AuthController {
     // }
 
     @Public()
-    @Get('google/login')
+    @Get('google')
     @UseGuards(GoogleAuthGuard)
     googleLogin() {
-
+        // This will redirect to Google OAuth
     }
 
     @Public()
     @UseGuards(GoogleAuthGuard)
     @Get('google/redirect')
     async googleAuthRedirect(@Req() req, @Res() res) {
-        // const response = await this.authService.login(req.user.id);
-        // res.redirect(`http://localhost:3000?token=${response.accessToken}`);
-        const response = await this.authService.googleLogin(req.user);
-        res.redirect('http://localhost:3000/api')
+        try {
+            const response = await this.authService.googleLogin(req.user);
+            
+            // Redirect to frontend callback page with tokens
+            const callbackUrl = `${process.env.FRONTEND_URL}/auth/google-callback?token=${response.accessToken}&refreshToken=${response.refreshToken}`;
+            res.redirect(callbackUrl);
+        } catch (error) {
+            // Redirect to login page with error
+            const errorUrl = `${process.env.FRONTEND_URL}/auth/login?error=${encodeURIComponent(error.message || 'Google login failed')}`;
+            res.redirect(errorUrl);
+        }
     }
 
     // @Get('google/redirect')

@@ -51,7 +51,7 @@ export class SpecialtyService {
         message: string;
         code: number;
         data: {
-            id: string;
+            specialtyId: string;
             name: string;
             description: string;
             doctorCount: number;
@@ -82,7 +82,7 @@ export class SpecialtyService {
         const totalPages = Math.ceil(totalCount / limit);
 
         const data = specialtiesWithCount.map(specialty => ({
-            id: specialty.specialtyId.toString(),
+            specialtyId: specialty.specialtyId.toString(),
             name: specialty.name,
             description: specialty.description,
             doctorCount: specialty._count.doctors,
@@ -107,11 +107,13 @@ export class SpecialtyService {
         page = 1,
         limit = 6,
     ): Promise<{
-        specialties: CreateSpecialty[];
-        totalCount: number;
-        totalPages: number;
-        page: number;
-        limit: number;
+        data: CreateSpecialty[];
+        meta: {
+            totalCount: number;
+            totalPages: number;
+            page: number;
+            limit: number;
+        };
     }> {
         const skip = (page - 1) * limit;
 
@@ -146,7 +148,7 @@ export class SpecialtyService {
 
         const totalPages = Math.ceil(totalCount / limit);
 
-        const specialties = specialtiesWithCount.map((specialty) => ({
+        const data = specialtiesWithCount.map((specialty) => ({
             id: specialty.specialtyId.toString(),
             name: specialty.name,
             description: specialty.description,
@@ -154,13 +156,16 @@ export class SpecialtyService {
         }));
 
         return {
-            specialties,
-            totalCount,
-            totalPages,
-            page,
-            limit,
+            data,
+            meta: {
+                totalCount,
+                totalPages,
+                page,
+                limit,
+            },
         };
     }
+
 
 
     //  Lấy thông tin chi tiết của một chuyên khoa theo ID.
@@ -220,6 +225,48 @@ export class SpecialtyService {
 
         return {
             message: 'Specialty deleted successfully.',
+        };
+    }
+
+    // Lấy top chuyên khoa theo số lượng bác sĩ (phổ biến nhất)
+    async getTopSpecialtiesByDoctorCount(limit = 6): Promise<{
+        message: string;
+        code: number;
+        data: {
+            id: string;
+            name: string;
+            description: string;
+            doctorCount: number;
+        }[];
+    }> {
+        const specialtiesWithCount = await this.prisma.specialty.findMany({
+            include: {
+                _count: {
+                    select: { doctors: true },
+                },
+            },
+            orderBy: {
+                doctors: {
+                    _count: 'desc'
+                }
+            },
+            take: limit,
+        });
+
+        // Chỉ lấy những specialty có ít nhất 1 doctor
+        const data = specialtiesWithCount
+            .filter(specialty => specialty._count.doctors > 0)
+            .map(specialty => ({
+                id: specialty.specialtyId.toString(),
+                name: specialty.name,
+                description: specialty.description,
+                doctorCount: specialty._count.doctors,
+            }));
+
+        return {
+            message: "Top specialties retrieved successfully",
+            code: 200,
+            data,
         };
     }
 }
