@@ -1,0 +1,16 @@
+FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./
+
+# Thêm --ignore-scripts để bỏ qua lỗi thiếu file lúc mới cài thư viện
+RUN npm install --ignore-scripts
+
+COPY . .
+# Tạo Prisma Client cho cả Postgres và Mongo
+RUN npx prisma generate --schema=./prisma/postgre/schema.prisma
+RUN npx prisma generate --schema=./prisma/mongo/schema.prisma
+
+# Build code NestJS
+RUN npm run build
+EXPOSE 3000
+CMD ["npm", "run", "start:prod"]

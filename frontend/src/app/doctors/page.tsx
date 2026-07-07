@@ -36,7 +36,6 @@ export default function DoctorsPage() {
     const { data: specialtyResponse } = useGetSpecialtiesQuery({ limit: 100, page: 1 });
     const { data: hospitalResponse } = useGetAllHospitalsQuery({ limit: 100, page: 1 });
 
-    console.log("specialtyResponse",specialtyResponse);
     const specialties: Specialty[] = Array.isArray(specialtyResponse?.data)
         ? specialtyResponse.data.map((s: Specialty) => ({
             specialtyId: s.specialtyId,

@@ -7,12 +7,12 @@ export class RefreshTokenDto {
         example: 1,
     })
     @IsInt()
-    userId: number;
+    userId: number | undefined;
 
     @ApiProperty({
         description: 'Refresh token string',
         example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
     })
     @IsString()
-    refreshToken: string;
+    refreshToken: string | undefined;
 }

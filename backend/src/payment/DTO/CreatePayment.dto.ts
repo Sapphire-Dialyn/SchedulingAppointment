@@ -8,20 +8,20 @@ export class CreatePayment {
     @Type(() => Number)
     @IsNumber()
     @IsNotEmpty()
-    appointmentId: number;
+    appointmentId: number | undefined;
 
     @ApiProperty({ example: 100.5, description: 'Số tiền thanh toán' })
     @IsNumber()
     @IsNotEmpty()
-    price: number;
+    price: number | undefined;
 
     @ApiProperty({ example: PaymentMethodEnum.CARD, description: 'Phương thức thanh toán' })
     @IsEnum(PaymentMethodEnum)
     @IsNotEmpty()
-    paymentMethod: PaymentMethodEnum;
+    paymentMethod: PaymentMethodEnum | undefined;
 
     @ApiProperty({ example: PaymentStatusEnum.PAID, description: 'Trạng thái thanh toán' })
     @IsEnum(PaymentStatusEnum)
     @IsNotEmpty()
-    paymentStatus: PaymentStatusEnum;
+    paymentStatus: PaymentStatusEnum | undefined;
 }

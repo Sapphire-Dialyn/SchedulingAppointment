@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
+import { Body, BadRequestException, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { LoginUserDto } from "./DTO/LoginUser.dto";
 import { AuthGuard as JwtAuthGuard, Public } from './guard/auth.guard';
@@ -62,6 +62,9 @@ export class AuthController {
     @Public()
     @Post('refresh-token')
     async refreshToken(@Body() body: RefreshTokenDto) {
+        if (!body.refreshToken) {
+            throw new BadRequestException('refreshToken is required');
+        }
         return this.authService.refreshToken(body.refreshToken);
     }
 
@@ -106,7 +109,8 @@ export class AuthController {
             res.redirect(callbackUrl);
         } catch (error) {
             // Redirect to login page with error
-            const errorUrl = `${process.env.FRONTEND_URL}/auth/login?error=${encodeURIComponent(error.message || 'Google login failed')}`;
+            const errorMessage = error instanceof Error ? error.message : 'Google login failed';
+            const errorUrl = `${process.env.FRONTEND_URL}/auth/login?error=${encodeURIComponent(errorMessage)}`;
             res.redirect(errorUrl);
         }
     }

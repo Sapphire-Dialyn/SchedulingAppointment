@@ -102,7 +102,11 @@ export class UserController {
     @ApiOperation({ summary: 'Forgot password' })
     @Post('forgot-password')
     async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
-        return this.userService.forgotPassword(forgotPasswordDto.email, forgotPasswordDto.newPassword);
+        const { email, newPassword } = forgotPasswordDto;
+        if (!email || !newPassword) {
+            throw new BadRequestException('Email and newPassword are required');
+        }
+        return this.userService.forgotPassword(email, newPassword);
     }
 
     @Delete(':id')

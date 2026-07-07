@@ -27,6 +27,9 @@ model User {
   notifications  Notification[]
   patientProfile PatientProfile?
   tokens         Token[]
+  medicalRecords MedicalRecord[]
+  prescriptions  Prescription[]
+  consents       Consent[]
 }
 
 model Token {
@@ -58,6 +61,8 @@ model Doctor {
   specialty         Specialty        @relation(fields: [specialtyId], references: [specialtyId])
   user              User             @relation(fields: [userId], references: [userId])
   schedules         DoctorSchedule[]
+  medicalRecords    MedicalRecord[]
+  prescriptions     Prescription[]
 }
 
 model PatientProfile {
@@ -107,21 +112,22 @@ model Hospital {
 }
 
 model Appointment {
-  appointmentId Int               @id @default(autoincrement())
+  appointmentId Int            @id @default(autoincrement())
   doctorId      Int
   userId        Int
   serviceId     Int
   scheduledTime DateTime
   note          String?
   status        AppointmentStatus
-  createdAt     DateTime          @default(now())
-  doctor        Doctor            @relation(fields: [doctorId], references: [doctorId])
-  service       Service           @relation(fields: [serviceId], references: [serviceId])
-  user          User              @relation(fields: [userId], references: [userId])
+  createdAt     DateTime       @default(now())
+  doctor        Doctor         @relation(fields: [doctorId], references: [doctorId])
+  service       Service        @relation(fields: [serviceId], references: [serviceId])
+  user          User           @relation(fields: [userId], references: [userId])
   feedback      Feedback?
   followUps     FollowUp[]
   notifications Notification[]
   payments      Payment[]
+  medicalRecord MedicalRecord?
 }
 
 model Service {
@@ -206,6 +212,64 @@ model Notification {
   user           User             @relation(fields: [userId], references: [userId])
 }
 
+model MedicalRecord {
+  recordId      Int            @id @default(autoincrement())
+  appointmentId Int            @unique // 🎯 Đã thêm @unique vào đây để fix lỗi P1012
+  doctorId      Int
+  userId        Int
+  diagnosis     String?
+  notes         String?
+  labResults    String?
+  recordDate    DateTime       @default(now())
+  visibility    VisibilityEnum @default(PRIVATE)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  appointment   Appointment    @relation(fields: [appointmentId], references: [appointmentId])
+  doctor        Doctor         @relation(fields: [doctorId], references: [doctorId])
+  user          User           @relation(fields: [userId], references: [userId])
+  prescriptions Prescription[]
+}
+
+model Prescription {
+  prescriptionId  Int                @id @default(autoincrement())
+  medicalRecordId Int
+  doctorId        Int
+  userId          Int
+  startDate       DateTime           @default(now())
+  endDate         DateTime?
+  notes           String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  medicalRecord   MedicalRecord      @relation(fields: [medicalRecordId], references: [recordId])
+  doctor          Doctor             @relation(fields: [doctorId], references: [doctorId])
+  user            User               @relation(fields: [userId], references: [userId])
+  items           PrescriptionItem[]
+}
+
+model PrescriptionItem {
+  itemId         Int          @id @default(autoincrement())
+  prescriptionId Int
+  medicineName   String
+  dosage         String
+  frequency      String
+  duration       String
+  notes          String?
+  prescription   Prescription @relation(fields: [prescriptionId], references: [prescriptionId], onDelete: Cascade)
+}
+
+model Consent {
+  consentId Int               @id @default(autoincrement())
+  userId    Int
+  type      ConsentTypeEnum
+  status    ConsentStatusEnum
+  grantedAt DateTime?
+  revokedAt DateTime?
+  expiresAt DateTime?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  user      User              @relation(fields: [userId], references: [userId])
+}
+
 enum NotificationType {
   APPOINTMENT
   FOLLOW_UP
@@ -245,6 +309,8 @@ enum AppointmentStatus {
   COMPLETED
   RESCHEDULED
   PENDING
+  CONFIRMED
+  REJECTED
 }
 
 enum ConsentTypeEnum {
@@ -262,4 +328,11 @@ enum ConsentStatusEnum {
   DENIED
   WITHDRAWN
   EXPIRED
+}
+
+enum VisibilityEnum {
+  PRIVATE
+  SHARED_WITH_DOCTOR
+  SHARED_WITH_HOSPITAL
+  PUBLIC
 }

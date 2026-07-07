@@ -7,7 +7,7 @@ export class LoginUserDto {
         description: 'email người dùng đã đăng ký',
     })
     @IsEmail()
-    email: string;
+    email: string | undefined;
 
     @ApiProperty({
         example: 'StrongPass123',
@@ -16,5 +16,5 @@ export class LoginUserDto {
     })
     @IsString()
     @MinLength(8)
-    password: string;
+    password: string | undefined;
 }

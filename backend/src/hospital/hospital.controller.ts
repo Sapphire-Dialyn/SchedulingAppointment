@@ -799,7 +799,7 @@ export class HospitalController {
       return {
         message: 'Failed to create hospital with media',
         code: 500,
-        error: error.message,
+        error: error instanceof Error ? error.message : String(error),
       };
     }
   }
@@ -914,7 +914,7 @@ export class HospitalController {
       return {
         message: 'Failed to update hospital with media',
         code: 500,
-        error: error.message,
+        error: error instanceof Error ? error.message : String(error),
       };
     }
   }

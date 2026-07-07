@@ -8,7 +8,7 @@ export class CreateSpecialty {
     })
     @IsString()
     @IsNotEmpty()
-    name: string;
+    name!: string;
 
     @ApiProperty({
         example: 'Chẩn đoán và điều trị các bệnh lý liên quan đến tim và mạch máu.',
@@ -16,5 +16,5 @@ export class CreateSpecialty {
     })
     @IsString()
     @IsNotEmpty()
-    description: string;
+    description!: string;
 }

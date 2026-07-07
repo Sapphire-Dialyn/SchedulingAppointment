@@ -51,31 +51,46 @@ export class UserService {
         }
 
         try {
+            if (!data.password) {
+                throw new BadRequestException('Password is required.');
+            }
+
+            if (!data.fullName) {
+                throw new BadRequestException('Full name is required.');
+            }
+
+            if (!data.gender) {
+                throw new BadRequestException('Gender is required.');
+            }
+
             const hashedPassword = await bcrypt.hash(data.password, 10);
+
+            // Ensure role has a default value to satisfy Prisma's non-nullable enum
+            const role = data.role ?? 'USER';
 
             const user = await this.prisma.user.create({
                 data: {
                     fullName: data.fullName,
-                    email: data.email,
-                    phone: data.phone,
+                    email: data.email ?? '',
+                    phone: data.phone ?? '',
                     password: hashedPassword,
                     address: data.address,
                     dateOfBirth: data.dateOfBirth,
                     nationalId: data.nationalId,
                     ethnicity: data.ethnicity,
                     gender: data.gender,
-                    role: data.role,
+                    role: role,
                     isActive: false
                 },
             });
 
             return user;
-        } catch (error) {
-            console.error('Error creating user:', error);
-            
+        } catch (err: any) {
+            console.error('Error creating user:', err);
+
             // Handle Prisma unique constraint errors
-            if (error.code === 'P2002') {
-                const field = error.meta?.target?.[0];
+            if (err?.code === 'P2002') {
+                const field = err?.meta?.target?.[0];
                 if (field === 'email') {
                     throw new BadRequestException('Email này đã được đăng ký. Vui lòng sử dụng email khác.');
                 } else if (field === 'phone') {
@@ -83,7 +98,7 @@ export class UserService {
                 }
                 throw new BadRequestException('Thông tin đã tồn tại trong hệ thống. Vui lòng kiểm tra lại.');
             }
-            
+
             throw new BadRequestException('Có lỗi xảy ra khi tạo tài khoản. Vui lòng thử lại.');
         }
     }
@@ -185,17 +200,29 @@ export class UserService {
             },
         });
 
-        if (!user) {
-            throw new NotFoundException(`User with ID ${email} not found`);
+        if (!user || !user.password) {
+            throw new NotFoundException(`User with email ${email} not found`);
         }
 
         // Kiểm tra mật khẩu hiện tại
-        const isPasswordValid = await bcrypt.compare(updatePassword.currentPassword, user.password);
+        if (!updatePassword.currentPassword) {
+            throw new BadRequestException('Current password is required');
+        }
+
+        const isPasswordValid = await bcrypt.compare(
+            updatePassword.currentPassword,
+            user.password
+        );
+
         if (!isPasswordValid) {
             throw new BadRequestException('Current password is incorrect');
         }
 
-        // Mã hóa mật khẩu mới
+        // Kiểm tra và mã hóa mật khẩu mới
+        if (!updatePassword.newPassword) {
+            throw new BadRequestException('New password is required');
+        }
+
         const hashedNewPassword = await bcrypt.hash(updatePassword.newPassword, 10);
 
         return this.prisma.user.update({

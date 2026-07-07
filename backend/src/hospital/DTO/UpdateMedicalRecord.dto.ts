@@ -5,8 +5,8 @@ export class UpdateMedicalRecordDto extends PartialType(CreateMedicalRecordDto) 
 
 export class UpdateMedicalRecordResponseDto {
   @ApiProperty({ example: 'Medical record updated successfully' })
-  message: string;
+  message: string | undefined;
 
   @ApiProperty({ type: UpdateMedicalRecordDto })
-  data: UpdateMedicalRecordDto;
+  data: UpdateMedicalRecordDto | undefined;
 }

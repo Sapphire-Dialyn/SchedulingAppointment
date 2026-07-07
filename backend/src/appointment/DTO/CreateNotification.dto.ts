@@ -3,22 +3,22 @@ import { NotificationType } from '@prisma/client';
 
 export class CreateNotification {
     @IsEnum(NotificationType)
-    type: NotificationType;
+    type!: NotificationType;
 
     @IsString()
-    title: string;
+    title!: string;
 
     @IsString()
-    content: string;
+    content!: string;
 
     @IsInt()
-    userId: number;
+    userId!: number;
 
     @IsInt()
-    appointmentId: number;
+    appointmentId!: number;
 
     @IsDate()
-    remindAt: Date;
+    remindAt!: Date;
 
     @IsBoolean()
     @IsOptional()
@@ -37,5 +37,5 @@ export class CreateNotification {
     medicalRecordId?: number;
 
     @IsDate()
-    scheduledTime: Date;
+    scheduledTime!: Date;
 }

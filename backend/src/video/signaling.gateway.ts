@@ -10,7 +10,7 @@ import { Server, Socket } from 'socket.io';
 @WebSocketGateway({ namespace: '/signaling', cors: true })
 export class SignalingGateway {
   @WebSocketServer()
-  server: Server;
+  server!: Server;
 
   // Khi client join room
   @SubscribeMessage('join-room')

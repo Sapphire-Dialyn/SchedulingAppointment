@@ -14,38 +14,53 @@ class SocketManager {
 
   connectNotification(): Socket {
     if (!this.notificationSocket && this.userId) {
-      this.notificationSocket = io(`${process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:3000'}/notification`, {
-        query: { userId: this.userId },
-        autoConnect: true,
-        reconnection: true,
-        reconnectionAttempts: 5,
-        reconnectionDelay: 1000,
-        timeout: 20000,
-      });
+      try {
+        const baseUrl = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:3000'
 
-      this.notificationSocket.on('connect', () => {
-        // Notification socket connected successfully
-      });
+        // Use namespace by passing url + namespace; prefer `auth` over `query` for modern Socket.IO
+        this.notificationSocket = io(`${baseUrl}/notification`, {
+          auth: { userId: this.userId },
+          autoConnect: true,
+          reconnection: true,
+          reconnectionAttempts: 5,
+          reconnectionDelay: 1000,
+          timeout: 20000,
+          // Prefer websocket transport to avoid XHR polling errors in some environments
+          transports: ['websocket', 'polling'],
+          path: '/socket.io',
+        });
 
-      this.notificationSocket.on('disconnect', (reason) => {
-        console.warn(`⚠️ Notification socket disconnected for user ${this.userId}, reason: ${reason}`);
-      });
+        this.notificationSocket.on('connect', () => {
+          console.log(`✅ Notification socket connected for user ${this.userId} (id=${this.notificationSocket?.id})`);
+        });
 
-      this.notificationSocket.on('connect_error', (error) => {
-        console.error(`❌ Notification socket connection error for user ${this.userId}:`, error.message);
-      });
+        this.notificationSocket.on('disconnect', (reason) => {
+          console.warn(`⚠️ Notification socket disconnected for user ${this.userId}, reason: ${reason}`);
+        });
 
-      this.notificationSocket.on('reconnect', (attemptNumber) => {
-        // Notification socket reconnected successfully
-      });
+        this.notificationSocket.on('connect_error', (error: any) => {
+          console.error(`❌ Notification socket connection error for user ${this.userId}:`, error?.message || error);
+        });
 
-      this.notificationSocket.on('reconnect_error', (error) => {
-        console.error(`❌ Notification socket reconnection failed for user ${this.userId}:`, error.message);
-      });
+        this.notificationSocket.on('reconnect', (attemptNumber) => {
+          console.log(`🔁 Notification socket reconnected (attempt ${attemptNumber}) for user ${this.userId}`);
+        });
 
-      this.notificationSocket.on('reconnect_failed', () => {
-        console.error(`💀 Notification socket reconnection completely failed for user ${this.userId}`);
-      });
+        this.notificationSocket.on('reconnect_error', (error: any) => {
+          console.error(`❌ Notification socket reconnection failed for user ${this.userId}:`, error?.message || error);
+        });
+
+        this.notificationSocket.on('reconnect_failed', () => {
+          console.error(`💀 Notification socket reconnection completely failed for user ${this.userId}`);
+        });
+
+        // Generic error
+        this.notificationSocket.on('error', (err: any) => {
+          console.error(`Socket error for user ${this.userId}:`, err);
+        });
+      } catch (err) {
+        console.error('Failed to initialize notification socket:', err);
+      }
     }
 
     return this.notificationSocket!;

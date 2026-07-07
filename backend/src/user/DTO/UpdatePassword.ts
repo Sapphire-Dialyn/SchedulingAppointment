@@ -9,7 +9,7 @@ export class UpdatePasswordDto {
     @IsString()
     @MinLength(6)
     @MaxLength(20)
-    currentPassword: string;
+    currentPassword: string | undefined;
 
     @ApiProperty({
         example: 'newPassword123',
@@ -18,5 +18,5 @@ export class UpdatePasswordDto {
     @IsString()
     @MinLength(6)
     @MaxLength(20)
-    newPassword: string;
+    newPassword: string | undefined;
 }

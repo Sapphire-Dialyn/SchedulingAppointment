@@ -55,12 +55,44 @@ services:
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      # Đổi thành kafka:9092 để Backend trong Docker có thể gọi được
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092 
       KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
     depends_on:
       - zookeeper
+    restart: unless-stopped
+
+  # --- DỊCH VỤ BACKEND ---
+  backend:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: scheduling_backend
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./backend/.env
+    depends_on:
+      - postgres
+      - mongodb
+      - redis
+      - kafka
+    restart: unless-stopped
+
+  # --- DỊCH VỤ FRONTEND ---
+  frontend:
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: scheduling_frontend
+    ports:
+      - "4000:3000"
+    env_file:
+      - ./frontend/.env
+    depends_on:
+      - backend
     restart: unless-stopped
 
 volumes:

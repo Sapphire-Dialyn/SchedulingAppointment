@@ -27,7 +27,7 @@ export class FollowUpService {
         try {
             return await operation();
         } catch (error) {
-            this.logger.warn(`Redis operation failed: ${error.message}. Continuing without Redis.`);
+            this.logger.warn(`Redis operation failed: ${error instanceof Error ? error.message : String(error)}. Continuing without Redis.`);
             return fallback || null;
         }
     }

@@ -8,7 +8,7 @@ export class CreateServiceDto {
   })
   @IsNotEmpty()
   @IsString()
-  name: string;
+  name!: string;
 
   @ApiProperty({
     example: 200000,
@@ -16,7 +16,7 @@ export class CreateServiceDto {
   })
   @IsNotEmpty()
   @IsInt()
-  price: number;
+  price!: number;
 
   @ApiProperty({
     example: "30 phút",
@@ -57,5 +57,5 @@ export class CreateServiceDto {
   })
   @IsNotEmpty()
   @IsString()
-  calender: string;
+  calender!: string;
 }

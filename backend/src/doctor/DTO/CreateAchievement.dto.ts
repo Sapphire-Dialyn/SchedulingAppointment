@@ -5,7 +5,7 @@ import { Type } from 'class-transformer';
 export class CreateAchievement {
     @ApiProperty({ description: 'Tên thành tựu', example: 'Best Cardiologist Award' })
     @IsString()
-    title: string;
+    title!: string;
 
     @ApiPropertyOptional({ description: 'Mô tả thành tựu', example: 'Awarded for outstanding performance' })
     @IsString()

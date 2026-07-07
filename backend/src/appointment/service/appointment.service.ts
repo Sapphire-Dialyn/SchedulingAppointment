@@ -46,8 +46,9 @@ export class AppointmentService {
     private async safeRedisOperation<T>(operation: () => Promise<T>, fallback?: T): Promise<T | null> {
         try {
             return await operation();
-        } catch (error) {
-            this.logger.warn(`Redis operation failed: ${error.message}. Continuing without Redis.`);
+        } catch (error: unknown) {
+            const msg = error instanceof Error ? error.message : String(error);
+            this.logger.warn(`Redis operation failed: ${msg}. Continuing without Redis.`);
             return fallback || null;
         }
     }

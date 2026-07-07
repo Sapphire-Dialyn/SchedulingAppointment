@@ -1,5 +1,6 @@
 import type React from "react"
 import { Inter } from "next/font/google"
+// @ts-ignore: Allow side-effect import of global CSS without type declarations
 import "./globals.css"
 import { ThemeProvider } from "../components/providers/theme-provider"
 import { ReduxProvider } from "../components/providers/redux-provider"

@@ -176,14 +176,20 @@ async updatePatientProfileByUserId(
   @Body() dto: UpdatePatientProfile,
   @Req() req: Request,
 ) {
-  const currentUser = req.user as { role: string; userId: number };
+  const currentUser = req.user as { role: string; userId: number } | undefined;
 
-  // ✅ USER không được phép update
+  // Log incoming update for debugging
+  console.log(`[PatientProfile] update request for userId=${userId} by requester=${currentUser?.userId || 'anonymous'}`);
+  console.log('[PatientProfile] payload:', dto);
+
+  // ✅ USER không được phép update (keep commented out for now)
   // if (currentUser.role === 'USER') {
   //   throw new ForbiddenException('Bạn không có quyền cập nhật hồ sơ.');
   // }
 
-  return this.patientProfileService.updateByUserId(userId, dto);
+  const saved = await this.patientProfileService.updateByUserId(userId, dto);
+  console.log('[PatientProfile] saved profile:', saved);
+  return saved;
 }
 
 @Get('allUser')

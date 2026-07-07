@@ -22,7 +22,10 @@ export class HospitalService {
       throw new BadRequestException('Email already exists.');
     }
 
-    return this.prisma.hospital.create({ data });
+    // Ensure types align with Prisma by asserting the input shape.
+    // Fill phone with empty string when not provided and cast to Prisma type to avoid
+    // TS errors for optional fields coming from DTO.
+    return this.prisma.hospital.create({ data: { ...data, phone: data.phone || '' } as unknown as Prisma.HospitalCreateInput });
   }
 
   async getAllHospitals(page = 1, limit = 10, filters?: {

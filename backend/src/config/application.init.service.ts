@@ -29,7 +29,8 @@ export class ApplicationInitService implements OnModuleInit {
                 console.log('✅ Admin account already exists');
             }
         } catch (error) {
-            console.error('⚠️ Failed to initialize admin account (Database tables might not exist yet):', error.message);
+            const errorMessage = error instanceof Error ? error.message : String(error);
+            console.error('⚠️ Failed to initialize admin account (Database tables might not exist yet):', errorMessage);
             console.log('🔄 This is normal during first deployment. Admin will be created after migrations complete.');
         }
     }

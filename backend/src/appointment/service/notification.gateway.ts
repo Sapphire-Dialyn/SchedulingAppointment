@@ -23,7 +23,7 @@ import { NotificationService } from './notification.service';
  })
 export class NotificationGateway  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
-  server: Server;
+  server!: Server;
   private logger: Logger = new Logger('NotificationGateway');
   constructor(
     private readonly notificationService: NotificationService,
@@ -52,22 +52,26 @@ export class NotificationGateway  implements OnGatewayInit, OnGatewayConnection,
   }
 
   async handleConnection(client: Socket) {
-    const userId = client.handshake.query.userId;
-    if (userId) {
-      client.join(`user:${userId}`);
+    // Support both old query-based auth and modern handshake.auth
+    const rawUserId = (client.handshake.query && (client.handshake.query as any).userId) || (client.handshake.auth && (client.handshake.auth as any).userId);
+    if (rawUserId) {
+      client.join(`user:${rawUserId}`);
 
-      const userID = Number(userId);
-      const unreadCount = await this.notificationService.getUnreadCount(userID);
-      // Send unread notifications count
-      client.emit('unreadCount', unreadCount);
+      const userID = Number(rawUserId);
+      try {
+        const unreadCount = await this.notificationService.getUnreadCount(userID);
+        // Send unread notifications count
+        client.emit('unreadCount', unreadCount);
+      } catch (err) {
+        this.logger.error('Failed to fetch unread count for user', userID, err);
+      }
     }
-
-
   }
 
   handleDisconnect(client: Socket) {
     // Optionally log or handle disconnect logic here
-    const userId = client.handshake.query.userId as string;
+    const rawUserId = (client.handshake.query && (client.handshake.query as any).userId) || (client.handshake.auth && (client.handshake.auth as any).userId);
+    const userId = rawUserId as string;
     this.logger.log(`Notification client disconnected: ${client.id}, userId: ${userId}`);
   }
 
@@ -77,7 +81,8 @@ export class NotificationGateway  implements OnGatewayInit, OnGatewayConnection,
     @MessageBody() data: { limit?: number; offset?: number }
   ) {
     try {
-      const userId = Number(client.handshake.query.userId);
+      const rawUserId = (client.handshake.query && (client.handshake.query as any).userId) || (client.handshake.auth && (client.handshake.auth as any).userId);
+      const userId = Number(rawUserId);
       const limit = data.limit || 20;
       const offset = data.offset || 0;
   
@@ -103,7 +108,8 @@ export class NotificationGateway  implements OnGatewayInit, OnGatewayConnection,
     @ConnectedSocket() client: Socket,
     @MessageBody() data: { notificationId: number }
   ){
-    const userId = Number(client.handshake.query.userId);
+    const rawUserId = (client.handshake.query && (client.handshake.query as any).userId) || (client.handshake.auth && (client.handshake.auth as any).userId);
+    const userId = Number(rawUserId);
     const notificationId = Number(data.notificationId);
 
     try {

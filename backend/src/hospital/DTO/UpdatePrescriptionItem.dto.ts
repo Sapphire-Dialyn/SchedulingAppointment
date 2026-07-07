@@ -5,8 +5,8 @@ import { ApiProperty } from '@nestjs/swagger';
 export class UpdatePrescriptionItemDto extends PartialType(CreatePrescriptionItemDto) {}
 export class UpdatePrescriptionItemResponseDto {
     @ApiProperty({ example: 'Prescription item updated successfully' })
-    message: string;
+    message: string | undefined;
 
     @ApiProperty({ type: UpdatePrescriptionItemDto })
-    data: UpdatePrescriptionItemDto;
+    data: UpdatePrescriptionItemDto | undefined;
 }

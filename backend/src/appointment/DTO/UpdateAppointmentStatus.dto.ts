@@ -9,5 +9,5 @@ export class UpdateAppointmentStatusDto {
     description: 'Tình trạng đặt lịch',
   })
   @IsEnum(AppointmentStatus)
-  status: AppointmentStatus;
+  status!: AppointmentStatus;
 }

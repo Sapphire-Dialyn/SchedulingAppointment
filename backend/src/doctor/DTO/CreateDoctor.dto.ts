@@ -11,7 +11,7 @@ export class CreateDoctor {
     @ValidateNested()
     @Type(() => CreateUserDto)
     @IsNotEmpty()
-    user: CreateUserDto;
+    user!: CreateUserDto;
 
     @ApiProperty({
         example: 2,
@@ -19,7 +19,7 @@ export class CreateDoctor {
     })
     @IsInt()
     @IsNotEmpty()
-    specialtyId: number;
+    specialtyId!: number;
 
     @ApiProperty({
         example: 3,
@@ -27,5 +27,5 @@ export class CreateDoctor {
     })
     @IsInt()
     @IsNotEmpty()
-    hospitalId: number;
+    hospitalId!: number;
 }

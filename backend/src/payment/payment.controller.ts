@@ -114,11 +114,12 @@ export class PaymentController {
         message: result.message || 'Không lấy được đường dẫn thanh toán',
         ...result,
       };
-    } catch (error) {
-      const message =
-        error?.message ||
-        error?.response?.data?.message ||
-        'Lỗi không xác định';
+    } catch (error: unknown) {
+      let message = 'Lỗi không xác định';
+      if (error && typeof error === 'object') {
+        const anyErr = error as any;
+        message = anyErr.message || anyErr.response?.data?.message || message;
+      }
       console.error('Lỗi khi tạo thanh toán:', message);
       return { success: false, message };
     }
@@ -218,15 +219,23 @@ export class PaymentController {
       console.log('🚀🚀🚀 [VNPay Controller] === END PAYMENT REQUEST ===\n');
       
       return response;
-    } catch (error) {
+    } catch (error: any) {
       console.error('\n💥💥💥 [VNPay Controller] === PAYMENT ERROR ===');
-      console.error('💥 Error type:', error.constructor.name);
-      console.error('💥 Error message:', error.message);
-      console.error('💥 Error stack:', error.stack);
-      console.error('💥 Full error object:', JSON.stringify(error, Object.getOwnPropertyNames(error), 2));
+      const errorType = error && error.constructor ? error.constructor.name : typeof error;
+      const errorMessage = error && error.message ? error.message : String(error);
+      const errorStack = error && error.stack ? error.stack : undefined;
+
+      console.error('💥 Error type:', errorType);
+      console.error('💥 Error message:', errorMessage);
+      if (errorStack) console.error('💥 Error stack:', errorStack);
+      try {
+        console.error('💥 Full error object:', JSON.stringify(error, Object.getOwnPropertyNames(error), 2));
+      } catch (e) {
+        console.error('💥 Full error object could not be stringified');
+      }
       console.error('💥💥💥 [VNPay Controller] === END ERROR ===\n');
-      
-      throw new BadRequestException(`Payment creation failed: ${error.message}`);
+
+      throw new BadRequestException(`Payment creation failed: ${errorMessage}`);
     }
   }
 
@@ -394,7 +403,7 @@ export class PaymentController {
       };
     } catch (error) {
       return {
-        message: error?.message || 'Lỗi khi lấy danh sách payments',
+        message: (error as any)?.message || 'Lỗi khi lấy danh sách payments',
         code: 500,
         data: null,
       };
@@ -413,7 +422,7 @@ export class PaymentController {
       };
     } catch (error) {
       return {
-        message: error?.message || 'Không tìm thấy payment',
+        message: (error as any)?.message || 'Không tìm thấy payment',
         code: 404,
         data: null,
       };
@@ -456,8 +465,9 @@ export class PaymentController {
         data: updatedPayment,
       };
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Lỗi khi cập nhật trạng thái payment';
       return {
-        message: error?.message || 'Lỗi khi cập nhật trạng thái payment',
+        message: errorMessage,
         code: 500,
         data: null,
       };
@@ -535,20 +545,20 @@ export class PaymentController {
             };
           }
         }
-      } catch (updateError) {
+      } catch (updateError: unknown) {
         console.error('💥 [VNPay Manual Update] Error updating payment status:', updateError);
         return {
           success: false,
           message: 'Error updating payment status',
-          error: updateError.message,
+          error: updateError instanceof Error ? updateError.message : String(updateError),
         };
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('💥 [VNPay Manual Update] Processing error:', error);
       return {
         success: false,
         message: 'Processing error',
-        error: error.message,
+        error: error instanceof Error ? error.message : String(error),
       };
     }
   }

@@ -16,7 +16,7 @@ export class CreateBroadcastNotification {
   @IsString()
   @IsNotEmpty()
   @MaxLength(200)
-  title: string;
+  title!: string;
 
   @ApiProperty({
     description: 'Nội dung thông báo',
@@ -25,7 +25,7 @@ export class CreateBroadcastNotification {
   @IsString()
   @IsNotEmpty()
   @MaxLength(1000)
-  content: string;
+  content!: string;
 
   @ApiProperty({
     description: 'Loại thông báo',
@@ -33,5 +33,5 @@ export class CreateBroadcastNotification {
     example: NotificationType.INFO
   })
   @IsEnum(NotificationType)
-  type: NotificationType;
+  type!: NotificationType;
 } 

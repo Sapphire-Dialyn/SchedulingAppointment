@@ -17,7 +17,7 @@ import { UserService } from 'src/user/user.service';
 @WebSocketGateway({ namespace: '/chat', cors: true })
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @WebSocketServer()
-    server: Server;
+    server!: Server;
 
     private onlineUsers = new Map<number, string>();
 
@@ -43,7 +43,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
             this.server.emit('onlineUsers', onlineUserIds);
 
             console.log(onlineUserIds);
-        } catch (err) {
+        } catch (err: any) {
             console.error('❌ Lỗi kết nối client:', err.message);
             client.disconnect();
         }
@@ -74,7 +74,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         try {
             await this.chatService.markMessagesAsRead(conversationId, userId);
             client.emit('messagesMarkedAsRead', conversationId);
-        } catch (err) {
+        } catch (err: any) {
             console.error('❗ Lỗi khi đánh dấu đã đọc:', err.message);
         }
     }
@@ -97,7 +97,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
             this.server.to(dto.fromUserId.toString()).emit('privateMessage', payload);
             this.server.to(dto.toUserId.toString()).emit('privateMessage', payload);
-        } catch (err) {
+        } catch (err: any) {
             console.error('❗ Lỗi khi gửi tin nhắn:', err.message);
             client.emit('error', { message: 'Không gửi được tin nhắn' });
         }

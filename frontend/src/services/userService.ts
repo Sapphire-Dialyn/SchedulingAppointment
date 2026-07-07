@@ -209,7 +209,7 @@ export const userApi = createApi({
     }),
     getUserById: builder.query<User, number>({
       query: (id) => `/users/${id}`,
-      transformResponse: (response: { data: User }) => response.data,
+      transformResponse: (response: User | { data: User }) => "data" in response ? response.data : response,
     }),
 
     // Google login

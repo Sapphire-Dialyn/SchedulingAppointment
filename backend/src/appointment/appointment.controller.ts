@@ -312,10 +312,11 @@ export class AppointmentController {
                 data: result
             };
         } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Unknown error';
             return {
                 success: false,
                 message: 'Failed to broadcast notification',
-                error: error.message
+                error: errorMessage
             };
         }
     }

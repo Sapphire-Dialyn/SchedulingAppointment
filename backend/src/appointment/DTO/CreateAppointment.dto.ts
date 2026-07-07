@@ -6,19 +6,19 @@ import { IsInt, IsDateString, IsOptional, IsString, IsEnum } from 'class-validat
 export class CreateAppointment {
     @ApiProperty({ example: 1, description: 'ID bác sĩ' })
     @IsInt()
-    doctorId: number;
+    doctorId!: number;
 
     @ApiProperty({ example: 1, description: 'ID người dùng' })
     @IsInt()
-    userId: number;
+    userId!: number;
 
     @ApiProperty({ example: 1, description: 'ID dịch vụ' })
     @IsInt()
-    serviceId: number;
+    serviceId!: number;
 
     @ApiProperty({ example: '2025-05-21T09:00:00Z', description: 'Thời gian hẹn khám' })
     @IsDateString()
-    scheduledTime: string;
+    scheduledTime!: string;
 
     @ApiProperty({ example: 'Ghi chú thêm nếu có', required: false })
     @IsOptional()
@@ -31,5 +31,5 @@ export class CreateAppointment {
         description: 'Tình trạng đặt lịch',
     })
     @IsEnum(AppointmentStatus)
-    status: AppointmentStatus
+    status!: AppointmentStatus
 }

@@ -7,7 +7,7 @@ export class LoginUserDto {
         description: "ID người dùng đăng nhập"
     })
     @IsEmail()
-    email: string;
+    email!: string;
 
     @ApiProperty({
         example: "adminadmin",
@@ -15,5 +15,5 @@ export class LoginUserDto {
     })
     @IsString()
     @MinLength(8)
-    password: string;
+    password!: string;
 }

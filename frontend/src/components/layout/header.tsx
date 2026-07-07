@@ -89,6 +89,7 @@ export function Header() {
         const email = localStorage.getItem('userEmail')
         const role = localStorage.getItem('userRole')
         const userId = localStorage.getItem('userId')
+        const avatar = localStorage.getItem('userAvatar')
 
         // Chỉ khôi phục state nếu có token và Redux chưa có state user
         if (accessToken && refreshToken && email && userId && !user.accessToken) {
@@ -97,7 +98,8 @@ export function Header() {
             accessToken,
             refreshToken,
             role: role || 'USER',
-            sub: Number(userId) // `sub` thường là userId trong JWT
+            sub: Number(userId), // `sub` thường là userId trong JWT
+            avatar: avatar || undefined,
           }))
         }
       } catch (error) {
@@ -392,8 +394,12 @@ export function Header() {
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="relative h-8 w-8 rounded-full hidden md:flex">
                       <Avatar className="h-8 w-8">
-                        {/* Nên có ảnh đại diện thật hoặc placeholder */}
-                        <AvatarImage src="/avatars/01.png" alt={user.email || 'User'} />
+                        {/* Use avatar from Redux state or localStorage */}
+                        { (user as any).avatar || localStorage.getItem('userAvatar') ? (
+                          <AvatarImage src={(user as any).avatar || localStorage.getItem('userAvatar') || '/placeholder.svg'} alt={user.email || 'User'} />
+                        ) : (
+                          <AvatarImage src="/placeholder.svg" alt={user.email || 'User'} />
+                        ) }
                         <AvatarFallback>{getUserInitials(user.email)}</AvatarFallback>
                       </Avatar>
                       {/* Chấm xanh báo hiệu kết nối real-time */}
@@ -412,7 +418,7 @@ export function Header() {
                     <DropdownMenuSeparator />
                     {isAdmin && (
                       <DropdownMenuItem asChild>
-                        <Link href="/admin/dashboard"><Shield className="mr-2 h-4 w-4" />Trang quản trị</Link>
+                        <Link href="/admin"><Shield className="mr-2 h-4 w-4" />Trang quản trị</Link>
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuItem asChild>

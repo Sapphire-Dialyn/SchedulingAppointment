@@ -4,7 +4,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { CreatePayment } from './DTO/CreatePayment.dto';
 import { UpdatePayment } from './DTO/UpdatePayment.dto';
 import * as crypto from 'crypto';
-import * as moment from 'moment';
+import moment from 'moment';
 import { PaymentMethodEnum, PaymentStatusEnum } from '@prisma/client';
 const querystring = require('qs'); // Add querystring for VNPay compatibility
 
@@ -23,6 +23,15 @@ export class PaymentService {
         console.log('Received appointmentId:', appointmentId);
         if (isNaN(appointmentId)) {
             throw new BadRequestException('appointmentId is required and must be a valid number');
+        }
+        if (!dto.price) {
+            throw new BadRequestException('price is required and must be a valid number');
+        }
+        if (!dto.paymentMethod) {
+            throw new BadRequestException('paymentMethod is required');
+        }
+        if (!dto.paymentStatus) {
+            throw new BadRequestException('paymentStatus is required');
         }
         const payment = await this.prisma.payment.create({
             data: {
@@ -345,9 +354,10 @@ export class PaymentService {
             });
             console.log('MoMo response:', response.data); // log chi tiết
             return response.data;
-        } catch (error) {
-            console.error('MoMo error:', error?.response?.data || error.message || error);
-            return { message: error?.response?.data?.message || error.message || 'Lỗi khi gọi MoMo', ...error?.response?.data };
+        } catch (error: any) {
+            const respData = error?.response?.data;
+            console.error('MoMo error:', respData || error?.message || error);
+            return { message: respData?.message || error?.message || 'Lỗi khi gọi MoMo', ...respData };
         }
     }
 

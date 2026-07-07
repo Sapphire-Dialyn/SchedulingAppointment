@@ -135,22 +135,29 @@ export class PatientProfileService {
       where: { userId },
     });
 
+    const data = {
+      insurance: dto.insurance ?? profile?.insurance ?? '',
+      allergies: dto.allergies ?? profile?.allergies ?? '',
+      chronicDiseases: dto.chronicDiseases ?? profile?.chronicDiseases ?? '',
+      obstetricHistory: dto.obstetricHistory ?? profile?.obstetricHistory ?? '',
+      surgicalHistory: dto.surgicalHistory ?? profile?.surgicalHistory ?? '',
+      familyHistory: dto.familyHistory ?? profile?.familyHistory ?? '',
+      socialHistory: dto.socialHistory ?? profile?.socialHistory ?? '',
+      medicationHistory: dto.medicationHistory ?? profile?.medicationHistory ?? '',
+    };
+
     if (!profile) {
-      throw new NotFoundException(`Patient profile for user ${userId} not found`);
+      return this.prisma.patientProfile.create({
+        data: {
+          userId,
+          ...data,
+        },
+      });
     }
 
     return this.prisma.patientProfile.update({
       where: { profileId: profile.profileId },
-      data: {
-        insurance: dto.insurance ?? profile.insurance,
-        allergies: dto.allergies ?? profile.allergies,
-        chronicDiseases: dto.chronicDiseases ?? profile.chronicDiseases,
-        obstetricHistory: dto.obstetricHistory ?? profile.obstetricHistory,
-        surgicalHistory: dto.surgicalHistory ?? profile.surgicalHistory,
-        familyHistory: dto.familyHistory ?? profile.familyHistory,
-        socialHistory: dto.socialHistory ?? profile.socialHistory,
-        medicationHistory: dto.medicationHistory ?? profile.medicationHistory,
-      },
+      data,
     });
   }
 
@@ -210,3 +217,4 @@ export class PatientProfileService {
     };
   }
 }
+

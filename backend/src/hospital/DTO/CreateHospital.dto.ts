@@ -4,39 +4,39 @@ import { IsString, IsInt, IsEmail, IsNotEmpty, IsOptional, IsUrl, IsNumber, IsBo
 export class CreateHospital {
     @ApiProperty({ example: 'Bệnh viện Chợ Rẫy' })
     @IsString()
-    name: string;
+    name!: string;
 
     @ApiProperty({ example: '201B Nguyễn Chí Thanh, Quận 5, TP.HCM' })
     @IsString()
-    address: string;
+    address!: string;
 
     @ApiProperty({ example: '842838552792' })
     @IsString()
-    phone: string;
+    phone: string | undefined;
 
     @ApiProperty({ example: 'Bệnh viện đa khoa tuyến trung ương' })
     @IsString()
-    description: string;
+    description: string | undefined;
 
     @ApiProperty({ example: 'choray@hospital.vn' })
     @IsEmail()
-    email: string;
+    email: string | undefined;
 
     @ApiProperty({ example: 1900 })
     @IsInt()
-    establishYear: number;
+    establishYear: number | undefined;
 
     @ApiProperty({ example: 'public' })
     @IsString()
-    type: string;
+    type: string | undefined;
 
     @ApiProperty({ example: 'https://example.com/logo.png' })
     @IsString()
-    logo: string;
+    logo: string | undefined;
 
     @ApiProperty({ example: '8:00-17:00 from Monday to Friday' })
     @IsString()
-    workScheduling: string;
+    workScheduling: string | undefined;
 
     @ApiProperty({ example: 'https://choray.vn', required: false })
     @IsUrl()

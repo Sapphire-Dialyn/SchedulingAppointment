@@ -9,14 +9,14 @@ export class RegisterDTO {
     })
     @IsString()
     @IsNotEmpty()
-    fullName: string;
+    fullName!: string;
 
     @ApiProperty({
         example: 'nguyenvana@example.com',
         description: 'email hợp lệ',
     })
     @IsEmail()
-    email: string;
+    email!: string;
 
     @ApiProperty({
         example: '0909123456',
@@ -24,28 +24,28 @@ export class RegisterDTO {
     })
     @IsString()
     @IsNotEmpty()
-    phone: string;
+    phone!: string;
 
     @ApiProperty({
         example: '2004-02-02'
     })
     @IsNotEmpty()
-    dateOfBirth: Date;
+    dateOfBirth!: Date;
 
     @ApiProperty({
         example: '20 Nguyen Thi Dinh, Ho Chi Minh'
     })
-    address: string;
+    address!: string;
 
     @ApiProperty({
         example: '079346057694'
     })
-    nationalId: string;
+    nationalId!: string;
 
     @ApiProperty({
         example: 'Kinh'
     })
-    ethnicity: string;
+    ethnicity!: string;
 
     @ApiProperty({
         example: 'StrongPass123',
@@ -54,7 +54,7 @@ export class RegisterDTO {
     })
     @IsString()
     @MinLength(8)
-    password: string;
+    password!: string;
 
     @ApiProperty({
         example: GenderEnum.Male,
@@ -62,7 +62,7 @@ export class RegisterDTO {
         description: 'Giới tính người dùng',
     })
     @IsEnum(GenderEnum)
-    gender: GenderEnum;
+    gender!: GenderEnum;
 
     @ApiProperty({
         example: RoleEnum.USER,
@@ -70,5 +70,5 @@ export class RegisterDTO {
         description: 'Vai trò của người dùng',
     })
     @IsEnum(RoleEnum)
-    role: RoleEnum;
+    role!: RoleEnum;
 }

@@ -10,14 +10,14 @@ export class CreateUserDto {
     })
     @IsString()
     @IsNotEmpty()
-    fullName: string;
+    fullName: string | undefined;
 
     @ApiProperty({
         example: 'nguyenvana@example.com',
         description: 'email hợp lệ',
     })
     @IsEmail()
-    email: string;
+    email: string | undefined;
 
     @ApiProperty({
         example: '0909123456',
@@ -25,7 +25,7 @@ export class CreateUserDto {
     })
     @IsString()
     @IsNotEmpty()
-    phone: string;
+    phone: string | undefined;
 
     @ApiProperty({
         example: '2004-02-02'
@@ -59,7 +59,7 @@ export class CreateUserDto {
     })
     @IsString()
     @MinLength(8)
-    password: string;
+    password: string | undefined;
 
     @ApiProperty({
         example: GenderEnum.Male,
@@ -67,7 +67,7 @@ export class CreateUserDto {
         description: 'Giới tính người dùng',
     })
     @IsEnum(GenderEnum)
-    gender: GenderEnum;
+    gender: GenderEnum | undefined;
 
     @ApiProperty({
         example: RoleEnum.USER,
@@ -75,5 +75,5 @@ export class CreateUserDto {
         description: 'Vai trò của người dùng',
     })
     @IsEnum(RoleEnum)
-    role: RoleEnum;
+    role: RoleEnum | undefined;
 }

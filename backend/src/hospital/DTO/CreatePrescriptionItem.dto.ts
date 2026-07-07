@@ -4,38 +4,38 @@ import { ApiProperty } from '@nestjs/swagger';
 export class CreatePrescriptionItemDto {
   @ApiProperty({ example: 1 })
   @IsInt()
-  medicalRecordId: number;
+  medicalRecordId: number | undefined;
 
   @ApiProperty({ example: 'Amoxicillin' })
   @IsString()
   @IsNotEmpty()
-  medicineName: string;
+  medicineName: string | undefined;
 
   @ApiProperty({ example: '500mg' })
   @IsString()
   @IsNotEmpty()
-  dosage: string;
+  dosage: string | undefined;
 
   @ApiProperty({ example: 'Twice a day' })
   @IsString()
   @IsNotEmpty()
-  frequency: string;
+  frequency: string | undefined;
 
   @ApiProperty({ example: '7 days' })
   @IsString()
   @IsNotEmpty()
-  duration: string;
+  duration: string | undefined;
 
   @ApiProperty({ example: 'Take with food to avoid stomach upset.' })
   @IsString()
   @IsNotEmpty()
-  notes: string;
+  notes: string | undefined;
 }
 
 export class CreatePrescriptionItemResponseDto {
   @ApiProperty({ example: 'Prescription item created successfully' })
-  message: string;
+  message: string | undefined;
 
   @ApiProperty({ type: CreatePrescriptionItemDto })
-  data: CreatePrescriptionItemDto;
+  data: CreatePrescriptionItemDto | undefined;
 }

@@ -6,7 +6,7 @@ import { Type } from 'class-transformer';
 export class CreatePatientProfile {
   @ApiProperty({ description: 'User ID của bệnh nhân', example: 123 })
   @IsInt()
-  userId: number;
+  userId!: number;
 
   @ApiProperty({ description: 'Số bảo hiểm y tế', required: false })
   @IsOptional()

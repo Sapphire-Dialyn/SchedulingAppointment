@@ -7,19 +7,19 @@ export class CreateFollowUp {
     description: 'ID của cuộc hẹn cần tạo theo dõi (appointmentId)',
   })
   @IsInt()
-  appointmentId: number;
+  appointmentId!: number;
 
   @ApiProperty({
     example: '2025-05-21T09:00:00Z',
     description: 'Ngày hẹn tiếp theo (định dạng ISO YYYY-MM-DD)',
   })
   @IsDateString()
-  nextDate: string;
+  nextDate!: string;
 
   @ApiProperty({
     example: 'Tái khám sau điều trị viêm họng',
     description: 'Lý do theo dõi tiếp theo',
   })
   @IsString()
-  reason: string;
+  reason!: string;
 }

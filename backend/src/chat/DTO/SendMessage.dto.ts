@@ -5,14 +5,14 @@ export class SendMessageDto {
 
     @ApiProperty({ description: "Người gửi", example: 1 })
     @IsNumber()
-    fromUserId: number;
+    fromUserId!: number;
 
     @ApiProperty({ description: "Người Nhận", example: 2 })
     @IsNumber()
-    toUserId: number;
+    toUserId!: number;
 
     @ApiProperty({ description: "Message", example: "Hello" })
     @IsString()
     @IsNotEmpty()
-    content: string;
+    content!: string;
 }

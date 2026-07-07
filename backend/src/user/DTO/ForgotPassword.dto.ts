@@ -7,7 +7,7 @@ export class ForgotPasswordDto {
         description: 'email đã đăng ký tài khoản',
     })
     @IsEmail()
-    email: string;
+    email: string | undefined;
 
     @ApiProperty({
         example: '12345678',
@@ -15,5 +15,5 @@ export class ForgotPasswordDto {
     })
     @MinLength(8)
     @MaxLength(20)
-    newPassword: string;
+    newPassword: string | undefined;
 }

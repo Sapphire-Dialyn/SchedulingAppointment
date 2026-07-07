@@ -3,6 +3,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 interface UserState {
   sub: number | null;
   email: string | null;
+  avatar?: string | null;
   accessToken: string | null;
   refreshToken: string | null;
   role: string | null;
@@ -13,6 +14,7 @@ interface UserState {
 const initialState: UserState = {
   sub: null,
   email: null,
+  avatar: null,
   accessToken: null,
   refreshToken: null,
   role: null,
@@ -34,6 +36,7 @@ const userSlice = createSlice({
       accessToken: string;
       refreshToken: string;
       role: string;
+      avatar?: string;
     }>) {
       state.loading = false;
       state.sub = action.payload.sub;
@@ -41,6 +44,7 @@ const userSlice = createSlice({
       state.accessToken = action.payload.accessToken;
       state.refreshToken = action.payload.refreshToken;
       state.role = action.payload.role;
+      state.avatar = action.payload.avatar ?? null;
       state.error = null;
 
       // Sync with localStorage
@@ -50,6 +54,7 @@ const userSlice = createSlice({
         localStorage.setItem('userEmail', action.payload.email);
         localStorage.setItem('userRole', action.payload.role);
         localStorage.setItem('userId', action.payload.sub.toString());
+        if (action.payload.avatar) localStorage.setItem('userAvatar', action.payload.avatar);
       } catch (error) {
         console.error('Failed to save to localStorage:', error);
       }
@@ -96,6 +101,7 @@ const userSlice = createSlice({
     updateUserInfo(state, action: PayloadAction<{
       email?: string;
       role?: string;
+      avatar?: string;
     }>) {
       if (action.payload.email) {
         state.email = action.payload.email;
@@ -111,6 +117,14 @@ const userSlice = createSlice({
           localStorage.setItem('userRole', action.payload.role);
         } catch (error) {
           console.error('Failed to update role in localStorage:', error);
+        }
+      }
+      if (action.payload.avatar) {
+        state.avatar = action.payload.avatar
+        try {
+          localStorage.setItem('userAvatar', action.payload.avatar)
+        } catch (error) {
+          console.error('Failed to update avatar in localStorage:', error)
         }
       }
     },
