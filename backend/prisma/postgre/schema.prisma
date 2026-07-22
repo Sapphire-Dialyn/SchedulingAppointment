@@ -89,6 +89,12 @@ model Specialty {
 model Hospital {
   hospitalId     Int           @id @default(autoincrement())
   name           String
+  
+  // --- 2 trường mới thêm vào để mapping với dữ liệu sáp nhập 34 tỉnh ---
+  province       String
+  formerProvince String?
+  // ---------------------------------------------------------------------
+
   address        String
   phone          String
   description    String
@@ -112,17 +118,17 @@ model Hospital {
 }
 
 model Appointment {
-  appointmentId Int            @id @default(autoincrement())
+  appointmentId Int               @id @default(autoincrement())
   doctorId      Int
   userId        Int
   serviceId     Int
   scheduledTime DateTime
   note          String?
   status        AppointmentStatus
-  createdAt     DateTime       @default(now())
-  doctor        Doctor         @relation(fields: [doctorId], references: [doctorId])
-  service       Service        @relation(fields: [serviceId], references: [serviceId])
-  user          User           @relation(fields: [userId], references: [userId])
+  createdAt     DateTime          @default(now())
+  doctor        Doctor            @relation(fields: [doctorId], references: [doctorId])
+  service       Service           @relation(fields: [serviceId], references: [serviceId])
+  user          User              @relation(fields: [userId], references: [userId])
   feedback      Feedback?
   followUps     FollowUp[]
   notifications Notification[]

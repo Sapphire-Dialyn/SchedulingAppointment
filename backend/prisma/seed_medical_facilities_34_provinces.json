@@ -1,0 +1,902 @@
+[
+{
+"id": 1,
+"name": "Bệnh viện Bạch Mai",
+"province": "Thành phố Hà Nội",
+"former_province": "Hà Nội",
+"address": "78 Đường Giải Phóng, Phương Mai, Đống Đa, Thành phố Hà Nội",
+"type": "Bệnh viện Đa khoa Tuyến Trung ương",
+"hotline": "1900 888 866"
+},
+{
+"id": 2,
+"name": "Bệnh viện Trung ương Huế",
+"province": "Thành phố Huế",
+"former_province": "Thừa Thiên Huế",
+"address": "16 Lê Lợi, Vĩnh Ninh, Thành phố Huế",
+"type": "Bệnh viện Đa khoa Tuyến Trung ương",
+"hotline": "0234 3822 325"
+},
+{
+"id": 3,
+"name": "Bệnh viện Hữu nghị Việt Tiệp",
+"province": "Thành phố Hải Phòng",
+"former_province": "Hải Phòng",
+"address": "1 Phố Nhà Thương, Cát Dài, Lê Chân, Thành phố Hải Phòng",
+"type": "Bệnh viện Đa khoa Tuyến Thành phố",
+"hotline": "0225 3700 436"
+},
+{
+"id": 4,
+"name": "Bệnh viện Đa khoa tỉnh Hải Dương",
+"province": "Thành phố Hải Phòng",
+"former_province": "Hải Dương",
+"address": "225 Nguyễn Lương Bằng, Thanh Trung, TP. Hải Dương, Thành phố Hải Phòng",
+"type": "Bệnh viện Đa khoa Tuyến Thành phố",
+"hotline": "0220 3890 205"
+},
+{
+"id": 5,
+"name": "Bệnh viện Đà Nẵng",
+"province": "Thành phố Đà Nẵng",
+"former_province": "Đà Nẵng",
+"address": "124 Hải Phòng, Thạch Thang, Hải Châu, Thành phố Đà Nẵng",
+"type": "Bệnh viện Đa khoa Tuyến Thành phố",
+"hotline": "0236 3821 118"
+},
+{
+"id": 6,
+"name": "Bệnh viện Đa khoa Trung ương Quảng Nam",
+"province": "Thành phố Đà Nẵng",
+"former_province": "Quảng Nam",
+"address": "Tam Hiệp, Núi Thành, Thành phố Đà Nẵng",
+"type": "Bệnh viện Đa khoa Tuyến Trung ương",
+"hotline": "0235 3870 390"
+},
+{
+"id": 7,
+"name": "Bệnh viện Chợ Rẫy",
+"province": "Thành phố Hồ Chí Minh",
+"former_province": "TP. Hồ Chí Minh",
+"address": "201B Nguyễn Chí Thanh, Phường 12, Quận 5, Thành phố Hồ Chí Minh",
+"type": "Bệnh viện Đa khoa Tuyến Trung ương",
+"hotline": "028 3855 4137"
+},
+{
+"id": 8,
+"name": "Bệnh viện Đa khoa tỉnh Bình Dương",
+"province": "Thành phố Hồ Chí Minh",
+"former_province": "Bình Dương",
+"address": "5 Phạm Ngọc Thạch, Hiệp Thành, TP. Thủ Dầu Một, Thành phố Hồ Chí Minh",
+"type": "Bệnh viện Đa khoa Tuyến Thành phố",
+"hotline": "0274 3822 920"
+},
+{
+"id": 9,
+"name": "Bệnh viện Bà Rịa",
+"province": "Thành phố Hồ Chí Minh",
+"former_province": "Bà Rịa - Vũng Tàu",
+"address": "686 Võ Văn Kiệt, Long Tâm, TP. Bà Rịa, Thành phố Hồ Chí Minh",
+"type": "Bệnh viện Đa khoa Tuyến Thành phố",
+"hotline": "0254 3731 115"
+},
+{
+"id": 10,
+"name": "Bệnh viện Đa khoa Trung ương Cần Thơ",
+"province": "Thành phố Cần Thơ",
+"former_province": "Cần Thơ",
+"address": "315 Nguyễn Văn Linh, An Khánh, Ninh Kiều, Thành phố Cần Thơ",
+"type": "Bệnh viện Đa khoa Tuyến Trung ương",
+"hotline": "0292 3820 071"
+},
+{
+"id": 11,
+"name": "Bệnh viện Đa khoa tỉnh Sóc Trăng",
+"province": "Thành phố Cần Thơ",
+"former_province": "Sóc Trăng",
+"address": "378 Lê Duẩn, Phường 9, TP. Sóc Trăng, Thành phố Cần Thơ",
+"type": "Bệnh viện Đa khoa Tuyến Thành phố",
+"hotline": "0299 3821 821"
+},
+{
+"id": 12,
+"name": "Bệnh viện Đa khoa tỉnh Hậu Giang",
+"province": "Thành phố Cần Thơ",
+"former_province": "Hậu Giang",
+"address": "647 Trần Hưng Đạo, Phường 3, TP. Vị Thanh, Thành phố Cần Thơ",
+"type": "Bệnh viện Đa khoa Tuyến Thành phố",
+"hotline": "0293 3876 333"
+},
+{
+"id": 13,
+"name": "Bệnh viện Đa khoa tỉnh Lai Châu",
+"province": "Lai Châu",
+"former_province": "Lai Châu",
+"address": "Nguyễn Trãi, Quyết Thắng, TP. Lai Châu, Lai Châu",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0231 3876 211"
+},
+{
+"id": 14,
+"name": "Bệnh viện Đa khoa tỉnh Điện Biên",
+"province": "Điện Biên",
+"former_province": "Điện Biên",
+"address": "151 Võ Nguyên Giáp, Noong Bua, TP. Điện Biên Phủ, Điện Biên",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0215 3825 211"
+},
+{
+"id": 15,
+"name": "Bệnh viện Đa khoa tỉnh Sơn La",
+"province": "Sơn La",
+"former_province": "Sơn La",
+"address": "Bản Lầu, Chiềng Lề, TP. Sơn La, Sơn La",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0222 2855 211"
+},
+{
+"id": 16,
+"name": "Bệnh viện Đa khoa tỉnh Lạng Sơn",
+"province": "Lạng Sơn",
+"former_province": "Lạng Sơn",
+"address": "Thôn Đại Sơn, Hợp Thành, Cao Lộc, Lạng Sơn",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0205 3870 039"
+},
+{
+"id": 17,
+"name": "Bệnh viện Đa khoa tỉnh Quảng Ninh",
+"province": "Quảng Ninh",
+"former_province": "Quảng Ninh",
+"address": "Phố Tuệ Tĩnh, Bạch Đằng, TP. Hạ Long, Quảng Ninh",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0203 3825 489"
+},
+{
+"id": 18,
+"name": "Bệnh viện Đa khoa tỉnh Thanh Hóa",
+"province": "Thanh Hóa",
+"former_province": "Thanh Hóa",
+"address": "Hải Thượng Lãn Ông, Đông Vệ, TP. Thanh Hóa, Thanh Hóa",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0237 3951 467"
+},
+{
+"id": 19,
+"name": "Bệnh viện Hữu nghị Đa khoa Nghệ An",
+"province": "Nghệ An",
+"former_province": "Nghệ An",
+"address": "Km5, Đại lộ V.I. Lê Nin, Nghi Phú, TP. Vinh, Nghệ An",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0238 3844 528"
+},
+{
+"id": 20,
+"name": "Bệnh viện Đa khoa tỉnh Hà Tĩnh",
+"province": "Hà Tĩnh",
+"former_province": "Hà Tĩnh",
+"address": "75 Hải Thượng Lãn Ông, Bắc Hà, TP. Hà Tĩnh, Hà Tĩnh",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0239 3856 710"
+},
+{
+"id": 21,
+"name": "Bệnh viện Đa khoa tỉnh Cao Bằng",
+"province": "Cao Bằng",
+"former_province": "Cao Bằng",
+"address": "Khối 2, Phường Hợp Giang, TP. Cao Bằng, Cao Bằng",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0206 3852 232"
+},
+{
+"id": 22,
+"name": "Bệnh viện Đa khoa tỉnh Tuyên Quang",
+"province": "Tuyên Quang",
+"former_province": "Tuyên Quang",
+"address": "151 Tuệ Tĩnh, Tân Hà, TP. Tuyên Quang, Tuyên Quang",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0207 3821 445"
+},
+{
+"id": 23,
+"name": "Bệnh viện Đa khoa tỉnh Hà Giang",
+"province": "Tuyên Quang",
+"former_province": "Hà Giang",
+"address": "11 Minh Khai, Minh Khai, TP. Hà Giang, Tuyên Quang",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0219 3866 115"
+},
+{
+"id": 24,
+"name": "Bệnh viện Đa khoa tỉnh Lào Cai",
+"province": "Lào Cai",
+"former_province": "Lào Cai",
+"address": "Đường B8, Bình Minh, TP. Lào Cai, Lào Cai",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0214 3844 565"
+},
+{
+"id": 25,
+"name": "Bệnh viện Đa khoa tỉnh Yên Bái",
+"province": "Lào Cai",
+"former_province": "Yên Bái",
+"address": "Tiền Phong, Giới Phiên, TP. Yên Bái, Lào Cai",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0216 3852 245"
+},
+{
+"id": 26,
+"name": "Bệnh viện Trung ương Thái Nguyên",
+"province": "Thái Nguyên",
+"former_province": "Thái Nguyên",
+"address": "284 Lương Ngọc Quyến, Quang Trung, TP. Thái Nguyên, Thái Nguyên",
+"type": "Bệnh viện Đa khoa Tuyến Trung ương",
+"hotline": "0208 3855 125"
+},
+{
+"id": 27,
+"name": "Bệnh viện Đa khoa tỉnh Bắc Kạn",
+"province": "Thái Nguyên",
+"former_province": "Bắc Kạn",
+"address": "Tổ 9, Phường Phùng Chí Kiên, TP. Bắc Kạn, Thái Nguyên",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0209 3871 144"
+},
+{
+"id": 28,
+"name": "Bệnh viện Đa khoa tỉnh Phú Thọ",
+"province": "Phú Thọ",
+"former_province": "Phú Thọ",
+"address": "Đường Nguyễn Tất Thành, Nông Trang, TP. Việt Trì, Phú Thọ",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "1800 888 989"
+},
+{
+"id": 29,
+"name": "Bệnh viện Đa khoa tỉnh Vĩnh Phúc",
+"province": "Phú Thọ",
+"former_province": "Vĩnh Phúc",
+"address": "Đường Lam Sơn, Đồng Tâm, TP. Vĩnh Yên, Phú Thọ",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0211 3861 206"
+},
+{
+"id": 30,
+"name": "Bệnh viện Đa khoa tỉnh Hòa Bình",
+"province": "Phú Thọ",
+"former_province": "Hòa Bình",
+"address": "Đường Cù Chính Lan, Đồng Tiến, TP. Hòa Bình, Phú Thọ",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0218 3896 546"
+},
+{
+"id": 31,
+"name": "Bệnh viện Đa khoa tỉnh Bắc Ninh",
+"province": "Bắc Ninh",
+"former_province": "Bắc Ninh",
+"address": "Đường Nguyễn Quyền, Võ Cường, TP. Bắc Ninh, Bắc Ninh",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0222 3821 242"
+},
+{
+"id": 32,
+"name": "Bệnh viện Đa khoa tỉnh Bắc Giang",
+"province": "Bắc Ninh",
+"former_province": "Bắc Giang",
+"address": "Lê Lợi, Hoàng Văn Thụ, TP. Bắc Giang, Bắc Ninh",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0204 3854 259"
+},
+{
+"id": 33,
+"name": "Bệnh viện Đa khoa tỉnh Hưng Yên",
+"province": "Hưng Yên",
+"former_province": "Hưng Yên",
+"address": "Đường Hải Thượng Lãn Ông, An Tảo, TP. Hưng Yên, Hưng Yên",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0221 3862 406"
+},
+{
+"id": 34,
+"name": "Bệnh viện Đa khoa tỉnh Thái Bình",
+"province": "Hưng Yên",
+"former_province": "Thái Bình",
+"address": "104 Phan Bá Vành, Quang Trung, TP. Thái Bình, Hưng Yên",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0227 3831 162"
+},
+{
+"id": 35,
+"name": "Bệnh viện Đa khoa tỉnh Ninh Bình",
+"province": "Ninh Bình",
+"former_province": "Ninh Bình",
+"address": "Đường Tuệ Tĩnh, Nam Thành, TP. Ninh Bình, Ninh Bình",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0229 3871 030"
+},
+{
+"id": 36,
+"name": "Bệnh viện Đa khoa tỉnh Hà Nam",
+"province": "Ninh Bình",
+"former_province": "Hà Nam",
+"address": "Đường Trường Chinh, Minh Khai, TP. Phủ Lý, Ninh Bình",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0226 3852 468"
+},
+{
+"id": 37,
+"name": "Bệnh viện Đa khoa tỉnh Nam Định",
+"province": "Ninh Bình",
+"former_province": "Nam Định",
+"address": "2 Trần Thái Tông, Thống Nhất, TP. Nam Định, Ninh Bình",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0228 3849 233"
+},
+{
+"id": 38,
+"name": "Bệnh viện Đa khoa tỉnh Quảng Trị",
+"province": "Quảng Trị",
+"former_province": "Quảng Trị",
+"address": "266 Hùng Vương, Đông Lương, TP. Đông Hà, Quảng Trị",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0253 3890 286"
+},
+{
+"id": 39,
+"name": "Bệnh viện Hữu nghị Việt Nam - Cu Ba Đồng Hới",
+"province": "Quảng Trị",
+"former_province": "Quảng Bình",
+"address": "Hữu Nghị, Nam Lý, TP. Đồng Hới, Quảng Trị",
+"type": "Bệnh viện Đa khoa Tuyến Trung ương",
+"hotline": "0232 3822 190"
+},
+{
+"id": 40,
+"name": "Bệnh viện Đa khoa tỉnh Quảng Ngãi",
+"province": "Quảng Ngãi",
+"former_province": "Quảng Ngãi",
+"address": "Lê Hữu Trác, Nghĩa Lộ, TP. Quảng Ngãi, Quảng Ngãi",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0255 3824 864"
+},
+{
+"id": 41,
+"name": "Bệnh viện Đa khoa tỉnh Kon Tum",
+"province": "Quảng Ngãi",
+"former_province": "Kon Tum",
+"address": "224 Bà Triệu, Quang Trung, TP. Kon Tum, Quảng Ngãi",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0260 3862 573"
+},
+{
+"id": 42,
+"name": "Bệnh viện Đa khoa tỉnh Gia Lai",
+"province": "Gia Lai",
+"former_province": "Gia Lai",
+"address": "132 Tôn Thất Tùng, Phù Đổng, TP. Pleiku, Gia Lai",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0269 3824 028"
+},
+{
+"id": 43,
+"name": "Bệnh viện Đa khoa tỉnh Bình Định",
+"province": "Gia Lai",
+"former_province": "Bình Định",
+"address": "106 Nguyễn Huệ, Trần Phú, TP. Quy Nhơn, Gia Lai",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0256 3822 189"
+},
+{
+"id": 44,
+"name": "Bệnh viện Đa khoa tỉnh Khánh Hòa",
+"province": "Khánh Hòa",
+"former_province": "Khánh Hòa",
+"address": "19 Yersin, Lộc Thọ, TP. Nha Trang, Khánh Hòa",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0258 3822 168"
+},
+{
+"id": 45,
+"name": "Bệnh viện Đa khoa tỉnh Ninh Thuận",
+"province": "Khánh Hòa",
+"former_province": "Ninh Thuận",
+"address": "Nguyễn Văn Cừ, Văn Hải, TP. Phan Rang - Tháp Chàm, Khánh Hòa",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0259 3822 660"
+},
+{
+"id": 46,
+"name": "Bệnh viện Đa khoa tỉnh Lâm Đồng",
+"province": "Lâm Đồng",
+"former_province": "Lâm Đồng",
+"address": "01 Phạm Ngọc Thạch, Phường 6, TP. Đà Lạt, Lâm Đồng",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0263 3827 528"
+},
+{
+"id": 47,
+"name": "Bệnh viện Đa khoa tỉnh Bình Thuận",
+"province": "Lâm Đồng",
+"former_province": "Bình Thuận",
+"address": "Trường Chinh, Phú Tài, TP. Phan Thiết, Lâm Đồng",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0252 3822 733"
+},
+{
+"id": 48,
+"name": "Bệnh viện Đa khoa tỉnh Đắk Nông",
+"province": "Lâm Đồng",
+"former_province": "Đắk Nông",
+"address": "Đường Tôn Đức Thắng, Nghĩa Trung, TP. Gia Nghĩa, Lâm Đồng",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0261 3544 233"
+},
+{
+"id": 49,
+"name": "Bệnh viện Đa khoa vùng Tây Nguyên",
+"province": "Đắk Lắk",
+"former_province": "Đắk Lắk",
+"address": "Mai Thị Lựu, Tân An, TP. Buôn Ma Thuột, Đắk Lắk",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0262 3810 115"
+},
+{
+"id": 50,
+"name": "Bệnh viện Đa khoa tỉnh Phú Yên",
+"province": "Đắk Lắk",
+"former_province": "Phú Yên",
+"address": "15 Nguyễn Hữu Thọ, Phường 9, TP. Tuy Hòa, Đắk Lắk",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0257 3823 219"
+},
+{
+"id": 51,
+"name": "Bệnh viện Đa khoa Thống Nhất",
+"province": "Đồng Nai",
+"former_province": "Đồng Nai",
+"address": "234 QL1A, Tân Biên, TP. Biên Hòa, Đồng Nai",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0251 3883 660"
+},
+{
+"id": 52,
+"name": "Bệnh viện Đa khoa tỉnh Bình Phước",
+"province": "Đồng Nai",
+"former_province": "Bình Phước",
+"address": "QL14, Tiến Thành, TP. Đồng Xoài, Đồng Nai",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0271 3870 114"
+},
+{
+"id": 53,
+"name": "Bệnh viện Đa khoa Tây Ninh",
+"province": "Tây Ninh",
+"former_province": "Tây Ninh",
+"address": "626 30 Tháng 4, Phường 3, TP. Tây Ninh, Tây Ninh",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0276 3822 145"
+},
+{
+"id": 54,
+"name": "Bệnh viện Đa khoa Long An",
+"province": "Tây Ninh",
+"former_province": "Long An",
+"address": "211 Nguyễn Thông, An Thạnh, TP. Tân An, Tây Ninh",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0272 3826 330"
+},
+{
+"id": 55,
+"name": "Bệnh viện Đa khoa Vĩnh Long",
+"province": "Vĩnh Long",
+"former_province": "Vĩnh Long",
+"address": "301 Trần Phú, Phường 4, TP. Vĩnh Long, Vĩnh Long",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0270 3822 535"
+},
+{
+"id": 56,
+"name": "Bệnh viện Nguyễn Đình Chiểu",
+"province": "Vĩnh Long",
+"former_province": "Bến Tre",
+"address": "109 Đoàn Hoàng Minh, Phường 5, TP. Bến Tre, Vĩnh Long",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0275 3822 185"
+},
+{
+"id": 57,
+"name": "Bệnh viện Đa khoa tỉnh Trà Vinh",
+"province": "Vĩnh Long",
+"former_province": "Trà Vinh",
+"address": "Điện Biên Phủ, Phường 6, TP. Trà Vinh, Vĩnh Long",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0274 3852 568"
+},
+{
+"id": 58,
+"name": "Bệnh viện Đa khoa Đồng Tháp",
+"province": "Đồng Tháp",
+"former_province": "Đồng Tháp",
+"address": "144 Trần Hưng Đạo, Phường 1, TP. Cao Lãnh, Đồng Tháp",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0277 3851 146"
+},
+{
+"id": 59,
+"name": "Bệnh viện Đa khoa trung tâm Tiền Giang",
+"province": "Đồng Tháp",
+"former_province": "Tiền Giang",
+"address": "02 Hùng Vương, Phường 1, TP. Mỹ Tho, Đồng Tháp",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0273 3872 363"
+},
+{
+"id": 60,
+"name": "Bệnh viện Đa khoa Cà Mau",
+"province": "Cà Mau",
+"former_province": "Cà Mau",
+"address": "16 Hải Thượng Lãn Ông, Khóm 6, Phường 6, TP. Cà Mau, Cà Mau",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0290 3831 015"
+},
+{
+"id": 61,
+"name": "Bệnh viện Đa khoa Bạc Liêu",
+"province": "Cà Mau",
+"former_province": "Bạc Liêu",
+"address": "06 Nguyễn Huệ, Phường 3, TP. Bạc Liêu, Cà Mau",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0291 3822 238"
+},
+{
+"id": 62,
+"name": "Bệnh viện Đa khoa Trung tâm An Giang",
+"province": "An Giang",
+"former_province": "An Giang",
+"address": "02 Lê Lợi, Mỹ Bình, TP. Long Xuyên, An Giang",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0296 3852 543"
+},
+{
+"id": 63,
+"name": "Bệnh viện Đa khoa tỉnh Kiên Giang",
+"province": "An Giang",
+"former_province": "Kiên Giang",
+"address": "13 Nam Kỳ Khởi Nghĩa, An Hòa, TP. Rạch Giá, An Giang",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0297 3811 115"
+},
+{
+"id": 64,
+"name": "Bệnh viện Hữu nghị Việt Đức",
+"province": "Thành phố Hà Nội",
+"former_province": "Hà Nội",
+"address": "40 Tràng Thi, Hàng Bông, Hoàn Kiếm, Thành phố Hà Nội",
+"type": "Bệnh viện Ngoại khoa Tuyến Trung ương",
+"hotline": "1900 1902"
+},
+{
+"id": 65,
+"name": "Bệnh viện Đại học Y Hà Nội",
+"province": "Thành phố Hà Nội",
+"former_province": "Hà Nội",
+"address": "1 Tôn Thất Tùng, Trung Tự, Đống Đa, Thành phố Hà Nội",
+"type": "Bệnh viện Đa khoa Tuyến Trung ương",
+"hotline": "1900 6422"
+},
+{
+"id": 66,
+"name": "Bệnh viện Phụ sản Trung ương",
+"province": "Thành phố Hà Nội",
+"former_province": "Hà Nội",
+"address": "43 Tràng Thi, Hàng Bông, Hoàn Kiếm, Thành phố Hà Nội",
+"type": "Bệnh viện Chuyên khoa Tuyến Trung ương",
+"hotline": "1900 1125"
+},
+{
+"id": 67,
+"name": "Bệnh viện Nhi Trung ương",
+"province": "Thành phố Hà Nội",
+"former_province": "Hà Nội",
+"address": "18/879 La Thành, Láng Thượng, Đống Đa, Thành phố Hà Nội",
+"type": "Bệnh viện Chuyên khoa Tuyến Trung ương",
+"hotline": "0246 2738 532"
+},
+{
+"id": 68,
+"name": "Bệnh viện K (Cơ sở Tân Triều)",
+"province": "Thành phố Hà Nội",
+"former_province": "Hà Nội",
+"address": "30 Cầu Bươu, Tân Triều, Thanh Trì, Thành phố Hà Nội",
+"type": "Bệnh viện Chuyên khoa Tuyến Trung ương",
+"hotline": "1900 886 684"
+},
+{
+"id": 69,
+"name": "Bệnh viện Đại học Y Dược TP.HCM",
+"province": "Thành phố Hồ Chí Minh",
+"former_province": "TP. Hồ Chí Minh",
+"address": "215 Hồng Bàng, Phường 11, Quận 5, Thành phố Hồ Chí Minh",
+"type": "Bệnh viện Đa khoa Tuyến Trung ương",
+"hotline": "1900 7178"
+},
+{
+"id": 70,
+"name": "Bệnh viện Từ Dũ",
+"province": "Thành phố Hồ Chí Minh",
+"former_province": "TP. Hồ Chí Minh",
+"address": "284 Cống Quỳnh, Phạm Ngũ Lão, Quận 1, Thành phố Hồ Chí Minh",
+"type": "Bệnh viện Chuyên khoa Tuyến Thành phố",
+"hotline": "028 5404 2829"
+},
+{
+"id": 71,
+"name": "Bệnh viện Nhi Đồng 1",
+"province": "Thành phố Hồ Chí Minh",
+"former_province": "TP. Hồ Chí Minh",
+"address": "341 Sư Vạn Hạnh, Phường 10, Quận 10, Thành phố Hồ Chí Minh",
+"type": "Bệnh viện Chuyên khoa Tuyến Thành phố",
+"hotline": "1900 2249"
+},
+{
+"id": 72,
+"name": "Bệnh viện Nhân dân 115",
+"province": "Thành phố Hồ Chí Minh",
+"former_province": "TP. Hồ Chí Minh",
+"address": "527 Sư Vạn Hạnh, Phường 12, Quận 10, Thành phố Hồ Chí Minh",
+"type": "Bệnh viện Đa khoa Tuyến Thành phố",
+"hotline": "028 3865 2368"
+},
+{
+"id": 73,
+"name": "Bệnh viện Chấn thương Chỉnh hình",
+"province": "Thành phố Hồ Chí Minh",
+"former_province": "TP. Hồ Chí Minh",
+"address": "929 Trần Hưng Đạo, Phường 1, Quận 5, Thành phố Hồ Chí Minh",
+"type": "Bệnh viện Chuyên khoa Tuyến Thành phố",
+"hotline": "028 3923 5791"
+},
+{
+"id": 74,
+"name": "Bệnh viện Quốc tế Becamex",
+"province": "Thành phố Hồ Chí Minh",
+"former_province": "Bình Dương",
+"address": "Giao lộ Đại lộ Bình Dương - đường 30/4, P. Lái Thiêu, TP. Thuận An, Thành phố Hồ Chí Minh",
+"type": "Bệnh viện Đa khoa Tư nhân",
+"hotline": "0274 3681 681"
+},
+{
+"id": 75,
+"name": "Bệnh viện Vũng Tàu",
+"province": "Thành phố Hồ Chí Minh",
+"former_province": "Bà Rịa - Vũng Tàu",
+"address": "27 đường 2/9, Phường 11, TP. Vũng Tàu, Thành phố Hồ Chí Minh",
+"type": "Bệnh viện Đa khoa Tuyến Thành phố",
+"hotline": "0254 3832 667"
+},
+{
+"id": 76,
+"name": "Bệnh viện Trường Đại học Y Dược Huế",
+"province": "Thành phố Huế",
+"former_province": "Thừa Thiên Huế",
+"address": "41 Nguyễn Huệ, Vĩnh Ninh, Thành phố Huế",
+"type": "Bệnh viện Đa khoa Tuyến Trung ương",
+"hotline": "0234 3822 325"
+},
+{
+"id": 77,
+"name": "Bệnh viện Phụ sản - Nhi Đà Nẵng",
+"province": "Thành phố Đà Nẵng",
+"former_province": "Đà Nẵng",
+"address": "402 Lê Văn Hiến, Khuê Mỹ, Ngũ Hành Sơn, Thành phố Đà Nẵng",
+"type": "Bệnh viện Chuyên khoa Tuyến Thành phố",
+"hotline": "0236 3957 777"
+},
+{
+"id": 78,
+"name": "Bệnh viện Ung bướu Đà Nẵng",
+"province": "Thành phố Đà Nẵng",
+"former_province": "Đà Nẵng",
+"address": "Đường Hoàng Thị Loan, Hòa Minh, Liên Chiểu, Thành phố Đà Nẵng",
+"type": "Bệnh viện Chuyên khoa Tuyến Thành phố",
+"hotline": "0236 3712 222"
+},
+{
+"id": 79,
+"name": "Bệnh viện Đa khoa Gia Đình",
+"province": "Thành phố Đà Nẵng",
+"former_province": "Đà Nẵng",
+"address": "73 Nguyễn Hữu Thọ, Hòa Thuận Tây, Hải Châu, Thành phố Đà Nẵng",
+"type": "Bệnh viện Đa khoa Tư nhân",
+"hotline": "1900 2250"
+},
+{
+"id": 80,
+"name": "Bệnh viện Phụ sản Hải Phòng",
+"province": "Thành phố Hải Phòng",
+"former_province": "Hải Phòng",
+"address": "19 Trần Quang Khải, Hoàng Văn Thụ, Hồng Bàng, Thành phố Hải Phòng",
+"type": "Bệnh viện Chuyên khoa Tuyến Thành phố",
+"hotline": "0225 3745 128"
+},
+{
+"id": 81,
+"name": "Bệnh viện Trẻ em Hải Phòng",
+"province": "Thành phố Hải Phòng",
+"former_province": "Hải Phòng",
+"address": "Đường Trường Chinh, Lãm Hà, Kiến An, Thành phố Hải Phòng",
+"type": "Bệnh viện Chuyên khoa Tuyến Thành phố",
+"hotline": "0225 3876 492"
+},
+{
+"id": 82,
+"name": "Bệnh viện Đa khoa Quốc tế Hải Phòng",
+"province": "Thành phố Hải Phòng",
+"former_province": "Hải Phòng",
+"address": "124 Nguyễn Đức Cảnh, Cát Dài, Lê Chân, Thành phố Hải Phòng",
+"type": "Bệnh viện Đa khoa Tư nhân",
+"hotline": "0225 3955 888"
+},
+{
+"id": 83,
+"name": "Bệnh viện Phụ sản TP. Cần Thơ",
+"province": "Thành phố Cần Thơ",
+"former_province": "Cần Thơ",
+"address": "106 Cách Mạng Tháng Tám, Cái Khế, Ninh Kiều, Thành phố Cần Thơ",
+"type": "Bệnh viện Chuyên khoa Tuyến Thành phố",
+"hotline": "1900 8665"
+},
+{
+"id": 84,
+"name": "Bệnh viện Nhi đồng Cần Thơ",
+"province": "Thành phố Cần Thơ",
+"former_province": "Cần Thơ",
+"address": "345 Trần Việt Châu, An Hòa, Ninh Kiều, Thành phố Cần Thơ",
+"type": "Bệnh viện Chuyên khoa Tuyến Thành phố",
+"hotline": "0292 3731 004"
+},
+{
+"id": 85,
+"name": "Bệnh viện Đa khoa Hoàn Mỹ Cửu Long",
+"province": "Thành phố Cần Thơ",
+"former_province": "Cần Thơ",
+"address": "20 Quang Trung, Phú Thứ, Cái Răng, Thành phố Cần Thơ",
+"type": "Bệnh viện Đa khoa Tư nhân",
+"hotline": "0292 3917 901"
+},
+{
+"id": 86,
+"name": "Bệnh viện Phụ sản Thanh Hóa",
+"province": "Thanh Hóa",
+"former_province": "Thanh Hóa",
+"address": "183 Hải Thượng Lãn Ông, Đông Vệ, TP. Thanh Hóa, Thanh Hóa",
+"type": "Bệnh viện Chuyên khoa Tuyến Tỉnh",
+"hotline": "0237 3951 123"
+},
+{
+"id": 87,
+"name": "Bệnh viện Nhi Thanh Hóa",
+"province": "Thanh Hóa",
+"former_province": "Thanh Hóa",
+"address": "Phố Quang Trung 3, Đông Vệ, TP. Thanh Hóa, Thanh Hóa",
+"type": "Bệnh viện Chuyên khoa Tuyến Tỉnh",
+"hotline": "0237 3953 888"
+},
+{
+"id": 88,
+"name": "Bệnh viện Sản Nhi Nghệ An",
+"province": "Nghệ An",
+"former_province": "Nghệ An",
+"address": "19 Tôn Thất Tùng, Hưng Dũng, TP. Vinh, Nghệ An",
+"type": "Bệnh viện Chuyên khoa Tuyến Tỉnh",
+"hotline": "0238 3844 140"
+},
+{
+"id": 89,
+"name": "Bệnh viện Ung bướu Nghệ An",
+"province": "Nghệ An",
+"former_province": "Nghệ An",
+"address": "60 Tôn Thất Tùng, Hưng Dũng, TP. Vinh, Nghệ An",
+"type": "Bệnh viện Chuyên khoa Tuyến Tỉnh",
+"hotline": "1900 068 681"
+},
+{
+"id": 90,
+"name": "Bệnh viện Đa khoa Quốc tế Vinmec Nha Trang",
+"province": "Khánh Hòa",
+"former_province": "Khánh Hòa",
+"address": "42A Trần Phú, Vĩnh Nguyên, TP. Nha Trang, Khánh Hòa",
+"type": "Bệnh viện Đa khoa Tư nhân",
+"hotline": "0258 3900 168"
+},
+{
+"id": 91,
+"name": "Bệnh viện Nhi đồng Đồng Nai",
+"province": "Đồng Nai",
+"former_province": "Đồng Nai",
+"address": "KP5, Phường Tân Hiệp, TP. Biên Hòa, Đồng Nai",
+"type": "Bệnh viện Chuyên khoa Tuyến Tỉnh",
+"hotline": "0251 3891 483"
+},
+{
+"id": 92,
+"name": "Bệnh viện Đa khoa khu vực Long Khánh",
+"province": "Đồng Nai",
+"former_province": "Đồng Nai",
+"address": "911 đường 21 Tháng 4, Suối Tre, TP. Long Khánh, Đồng Nai",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0251 3877 348"
+},
+{
+"id": 93,
+"name": "Bệnh viện Đa khoa Hoàn Mỹ Đà Lạt",
+"province": "Lâm Đồng",
+"former_province": "Lâm Đồng",
+"address": "Đồi Long Thọ, Phường 10, TP. Đà Lạt, Lâm Đồng",
+"type": "Bệnh viện Đa khoa Tư nhân",
+"hotline": "0263 3823 110"
+},
+{
+"id": 94,
+"name": "Bệnh viện Sản Nhi Ninh Bình",
+"province": "Ninh Bình",
+"former_province": "Ninh Bình",
+"address": "Phố Phan Chu Trinh, Nam Thành, TP. Ninh Bình, Ninh Bình",
+"type": "Bệnh viện Chuyên khoa Tuyến Tỉnh",
+"hotline": "0229 3894 488"
+},
+{
+"id": 95,
+"name": "Bệnh viện Sản Nhi Vĩnh Phúc",
+"province": "Phú Thọ",
+"former_province": "Vĩnh Phúc",
+"address": "Đường Nguyễn Tất Thành, Liên Bảo, TP. Vĩnh Yên, Phú Thọ",
+"type": "Bệnh viện Chuyên khoa Tuyến Tỉnh",
+"hotline": "0211 3862 612"
+},
+{
+"id": 96,
+"name": "Bệnh viện Đa khoa Tâm Anh",
+"province": "Thành phố Hà Nội",
+"former_province": "Hà Nội",
+"address": "108 Hoàng Như Tiếp, Bồ Đề, Long Biên, Thành phố Hà Nội",
+"type": "Bệnh viện Đa khoa Tư nhân",
+"hotline": "1800 6858"
+},
+{
+"id": 97,
+"name": "Bệnh viện Đa khoa Tâm Anh TP.HCM",
+"province": "Thành phố Hồ Chí Minh",
+"former_province": "TP. Hồ Chí Minh",
+"address": "2B Phổ Quang, Phường 2, Tân Bình, Thành phố Hồ Chí Minh",
+"type": "Bệnh viện Đa khoa Tư nhân",
+"hotline": "028 7102 6789"
+},
+{
+"id": 98,
+"name": "Bệnh viện Đa khoa Tỉnh Quảng Nam",
+"province": "Thành phố Đà Nẵng",
+"former_province": "Quảng Nam",
+"address": "01 Nguyễn Du, Tân Thạnh, TP. Tam Kỳ, Thành phố Đà Nẵng",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "0235 3851 523"
+},
+{
+"id": 99,
+"name": "Bệnh viện Bãi Cháy",
+"province": "Quảng Ninh",
+"former_province": "Quảng Ninh",
+"address": "Phường Giếng Đáy, TP. Hạ Long, Quảng Ninh",
+"type": "Bệnh viện Đa khoa Tuyến Tỉnh",
+"hotline": "1900 969 694"
+},
+{
+"id": 100,
+"name": "Bệnh viện Sản Nhi Quảng Ninh",
+"province": "Quảng Ninh",
+"former_province": "Quảng Ninh",
+"address": "Phường Đại Yên, TP. Hạ Long, Quảng Ninh",
+"type": "Bệnh viện Chuyên khoa Tuyến Tỉnh",
+"hotline": "1900 9087"
+}
+]

@@ -182,6 +182,9 @@ NEXT_PUBLIC_SOCKET_URL=https://your-backend.railway.app
 3. **GitHub Issues**: Create an issue in your repository
 4. **Logs**: Always check deployment logs first
 
+
+docker-compose up -d postgres mongodb redis kafka mqtt zookeeper
+# Sau đó bật Terminal ở backend gõ `npm run start:dev`
 ---
 
 **🎉 Congratulations! Your Hospital Appointment API is now live on Railway!** 

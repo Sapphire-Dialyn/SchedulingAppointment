@@ -12,29 +12,42 @@
   "scripts": {
     "build": "npm run prisma:generate && nest build",
     "postinstall": "npm run prisma:generate",
+
     "prisma:generate": "npx prisma generate --schema=prisma/postgre/schema.prisma && npx prisma generate --schema=prisma/mongo/schema.prisma",
     "prisma:generate:postgre": "npx prisma generate --schema=prisma/postgre/schema.prisma",
     "prisma:generate:mongo": "npx prisma generate --schema=prisma/mongo/schema.prisma",
+
     "prisma:migrate:postgre": "npx prisma migrate deploy --schema=prisma/postgre/schema.prisma",
     "prisma:push:postgre": "npx prisma db push --schema=prisma/postgre/schema.prisma --accept-data-loss",
     "prisma:push:mongo": "npx prisma db push --schema=prisma/mongo/schema.prisma",
+
     "deploy:migrate": "npm run prisma:push:postgre || npm run prisma:migrate:postgre",
     "deploy:mongo": "npm run prisma:push:mongo || echo 'MongoDB push failed, continuing...'",
     "deploy:setup": "npm run deploy:migrate && npm run deploy:mongo",
     "deploy:start": "npm run deploy:setup && npm run start:prod",
+
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
+
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
+
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
+
     "test:redis": "node scripts/test-redis.js"
   },
+
+  "prisma": {
+    "seed": "ts-node prisma/seed.ts"
+  },
+
   "dependencies": {
     "@nestjs-modules/ioredis": "^2.0.2",
     "@nestjs-modules/mailer": "^2.0.2",
@@ -80,6 +93,7 @@
     "socket.io-client": "^4.8.1",
     "swagger-ui-express": "^5.0.1"
   },
+
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
     "@eslint/js": "^9.18.0",
@@ -116,6 +130,7 @@
     "typescript": "^5.7.3",
     "typescript-eslint": "^8.20.0"
   },
+
   "jest": {
     "moduleFileExtensions": [
       "js",
